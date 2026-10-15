@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { GalacticHomeScene } from "../scenes/GalacticHomeScene";
+import { GalacticHomeScene } from "./scenes/GalacticHomeScene";
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,

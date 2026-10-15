@@ -21,6 +21,7 @@ coverage
 .vite
 *.tsbuildinfo
 *.local
+/perso_doc/
 
 # Editor directories and files
 .vscode/*

@@ -6,6 +6,7 @@ import defaultStarUrl from "../../assets/stars/ifalei_etoile_starfolio.png";
 
 import { Galaxy } from "../../backend/models/Galaxy";
 import { ProjectSmallDetails } from "./ProjectSmallDetails";
+import { CountingStars } from "./CountingStars";
 
 const PLANET_SCALE = 0.25;
 const STAR_SCALE = 0.08;
@@ -16,10 +17,21 @@ export class GalacticHomeScene extends Phaser.Scene {
   private planets: Phaser.GameObjects.Image[] = [];
   private detailsPanel!: ProjectSmallDetails;
   private readonly galaxy = new Galaxy();
+  private starCounter : CountingStars;
 
   constructor() {
     super("GalacticHomeScene");
     this.galaxy.initPlanets();
+  }
+
+  private is_point_over(pointer: Phaser.Input.Pointer, image: Phaser.GameObjects.Image) {
+    const distance = Phaser.Math.Distance.Between(
+            pointer.worldX,
+            pointer.worldY,
+            image.x,
+            image.y
+        );
+    return distance <= image.displayWidth / 2
   }
 
   preload(): void {
@@ -39,6 +51,7 @@ export class GalacticHomeScene extends Phaser.Scene {
     const { width, height } = this.cameras.main;
 
     this.detailsPanel = new ProjectSmallDetails(this);
+    this.starCounter = new CountingStars(this);
 
     this.galaxyBackground = this.add.image(
         width / 2,
@@ -89,37 +102,10 @@ export class GalacticHomeScene extends Phaser.Scene {
 
     const stars: Phaser.GameObjects.Image[] = [];
 
-    this.time.addEvent({
-      delay: 10000,
-      callback: () => {
-        const randomX = Math.random() * width;
-        const randomY = Math.random() * height;
-        const star = this.add.image(
-            randomX,
-            randomY,
-            "star_default"
-          )
-          .setScale(STAR_SCALE)
-          .setInteractive();
-
-        star.on("pointerdown", () => {
-            star.destroy();
-            stars.splice(
-              stars.indexOf(star),
-              1
-            );
-          }
-        );
-        stars.push(star);
-      },
-      loop: true,
-    });
-
-    this.planets.forEach(
+    this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
+      this.planets.forEach(
       (planet) => {
-        planet.setInteractive();
-
-        planet.on("pointerover", () => {
+        if(this.is_point_over(pointer, planet)){
           planet.setScale(PLANET_SCALE * 1.2);
 
           const { PSDX, PSDY } = this.detailsPanel.calculatePSDPosition(
@@ -135,14 +121,42 @@ export class GalacticHomeScene extends Phaser.Scene {
               planet.getData("name"),
               planet.getData("description")
           );
-      },
-
-      planet.on("pointerout", () => {
+        }else{
+          if (planet.scale != PLANET_SCALE){
           planet.setScale(PLANET_SCALE);
           this.detailsPanel.hide();
+        }}
       })
-    );
+    })
+
+    this.time.addEvent({
+      delay: 10000,
+      callback: () => {
+        const randomX = Math.random() * width;
+        const randomY = Math.random() * height;
+        const star = this.add.image(
+            randomX,
+            randomY,
+            "star_default"
+          )
+          .setScale(STAR_SCALE)
+          .setInteractive();
+
+        star.on("pointerdown", () => {
+            this.starCounter.starClicked();
+            star.destroy();
+            stars.splice(
+              stars.indexOf(star),
+              1
+            );
+          },
+        );
+        stars.push(star);
+      },
+      loop: true,
     });
+
+    
   }
 
   update(

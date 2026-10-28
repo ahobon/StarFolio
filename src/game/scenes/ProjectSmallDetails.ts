@@ -141,7 +141,7 @@ export class ProjectSmallDetails {
             PSDY = minPSDYPosition + PANEL_HEIGHT/2;
         }
 
-        if (PSDY + PANEL_HEIGHT > maxPSDYPosition) {
+        if (PSDY + PANEL_HEIGHT/2 > maxPSDYPosition) {
             PSDY = maxPSDYPosition - PANEL_HEIGHT / 2;
         }
 

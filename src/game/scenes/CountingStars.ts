@@ -10,18 +10,19 @@ export class CountingStars {
     private starAmount: number;
     private readonly starAmountShow: Phaser.GameObjects.Text;
 
+    private WIDTH : number = 160
+    private HEIGHT : number = 70;
+
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
         this.starAmount = 0;
-        const width : number = 160;
-        const height : number = 70;
         const screenWidth = this.scene.cameras.main.width;
         
         this.backgroundShadow = this.scene.add.rectangle(
             0,
             0,
-            width,
-            height,
+            this.WIDTH,
+            this.HEIGHT,
             0x000000,
             0.65
         );
@@ -29,8 +30,8 @@ export class CountingStars {
         this.backgroundBorder = this.scene.add.rectangle(
             0,
             0,
-            width - 15,
-            height - 15,
+            this.WIDTH - 15,
+            this.HEIGHT - 15,
             0xf7d749,
             1
         );
@@ -38,14 +39,14 @@ export class CountingStars {
         this.backgroundContent = this.scene.add.rectangle(
             0,
             0,
-            width - 20,
-            height - 20,
+            this.WIDTH - 20,
+            this.HEIGHT - 20,
             0x001005,
             1
         );
 
         this.starAmountShow = this.scene.add.text(
-            -width/2 + 25,
+            -this.WIDTH/2 + 25,
             -14,
             "",
             {
@@ -56,7 +57,7 @@ export class CountingStars {
         );
 
         const starImage = this.scene.add.image(
-            width/2 - 25 - 20,
+            this.WIDTH/2 - 25 - 20,
             0,
             "star_default"
         )
@@ -71,12 +72,12 @@ export class CountingStars {
         ]);
 
         this.updateStarAmount(0);
-        this.backgroundShadow.setSize(width, height);
-        this.backgroundBorder.setSize(width - 15, height - 15);
-        this.backgroundContent.setSize(width - 20, height - 20);
+        this.backgroundShadow.setSize(this.WIDTH, this.HEIGHT);
+        this.backgroundBorder.setSize(this.WIDTH - 15, this.HEIGHT - 15);
+        this.backgroundContent.setSize(this.WIDTH - 20, this.HEIGHT - 20);
 
         this.container.setDepth(999);
-        this.container.setPosition(screenWidth - width/2, height/2)
+        this.container.setPosition(screenWidth - this.WIDTH/2, this.HEIGHT/2)
         this.container.setVisible(true);
     }
 
@@ -103,10 +104,14 @@ export class CountingStars {
         return this.starAmount;
     }
 
+    public getCovergage() : [number, number, number, number]{
+        return [this.container.x - this.WIDTH/2 - 20, this.container.x + this.WIDTH/2 + 20, this.container.y - this.HEIGHT/2 - 20, this.container.y + this.HEIGHT/2 + 20]
+    }
+
     public getWidth(): number {
-        return this.container.width;
+        return this.WIDTH;
     }
     public getHeight(): number {
-        return this.container.height;
+        return this.HEIGHT;
     }
 }

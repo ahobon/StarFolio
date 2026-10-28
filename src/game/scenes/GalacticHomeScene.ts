@@ -4,9 +4,13 @@ import galaxyBackgroundUrl from "../../assets/backgrounds/ifalei_bg_starfolio.pn
 import backgroundMusicUrl from "../../assets/sounds/The_Beast_In_You_main_theme.mp3";
 import defaultStarUrl from "../../assets/stars/ifalei_etoile_starfolio.png";
 
+import musicOFFUrl from "../../assets/audio/starFolioMusicOFF.png";
+import musicONUrl from "../../assets/audio/starFolioMusicON.png";
+
 import { Galaxy } from "../../backend/models/Galaxy";
 import { ProjectSmallDetails } from "./ProjectSmallDetails";
 import { CountingStars } from "./CountingStars";
+import { PriceLock } from "./PriceLock";
 
 const PLANET_SCALE = 0.25;
 const STAR_SCALE = 0.08;
@@ -17,7 +21,11 @@ export class GalacticHomeScene extends Phaser.Scene {
   private planets: Phaser.GameObjects.Image[] = [];
   private detailsPanel!: ProjectSmallDetails;
   private readonly galaxy = new Galaxy();
-  private starCounter : CountingStars;
+  private starCounter! : CountingStars;
+  private audioButton! : Phaser.GameObjects.Image;
+  private audioState : boolean = false;
+  private backgroundMusic! : Phaser.Sound.BaseSound;
+  private musicLocker! : PriceLock;
 
   constructor() {
     super("GalacticHomeScene");
@@ -44,6 +52,10 @@ export class GalacticHomeScene extends Phaser.Scene {
 
     this.load.image("galaxy_bg", galaxyBackgroundUrl);
     this.load.image("star_default", defaultStarUrl);
+
+    this.load.image("musicOFF", musicOFFUrl);
+    this.load.image("musicON", musicONUrl);
+
     this.load.audio("background_music", backgroundMusicUrl);
   }
 
@@ -60,21 +72,52 @@ export class GalacticHomeScene extends Phaser.Scene {
       )
       .setOrigin(0.5);
 
-    const backgroundScale = Math.max(
-      width / this.galaxyBackground.width,
-      height / this.galaxyBackground.height
-    );
-
-    this.galaxyBackground.setScale(backgroundScale);
-
-    this.sound.add(
+    this.backgroundMusic = this.sound.add(
         "background_music",
         {
           loop: true,
           volume: 0.5,
         }
       )
-      .play();
+    this.backgroundMusic.play();
+    this.backgroundMusic.pause();
+
+    this.audioButton = this.add.image(
+      width - 40,
+      this.starCounter.getHeight() + 30,
+      "musicOFF"
+    )
+    .setScale(0.25)
+    .setInteractive()
+    .setDepth(500);
+
+    this.audioButton.on("pointerdown", () => {
+      if (this.audioState) {
+        this.audioButton.setTexture("musicOFF");
+        this.backgroundMusic.pause();
+      } else {
+        this.audioButton.setTexture("musicON");
+        this.backgroundMusic.resume();
+      }
+      this.audioState = !this.audioState
+    });
+    this.musicLocker = PriceLock.lock(this, this.audioButton, 5);
+    this.musicLocker.container.on("pointerdown", () => {
+      this.musicLocker.itemClicked(this.starCounter);
+    })
+    this.musicLocker.container.on("pointerover", () => {
+      this.musicLocker.showPriceShow(this.starCounter, width-SCREEN_PADDING);
+    })
+    this.musicLocker.container.on("pointerout", () => {
+      this.musicLocker.hidePriceShow();
+    })
+
+    const backgroundScale = Math.max(
+      width / this.galaxyBackground.width,
+      height / this.galaxyBackground.height
+    );
+
+    this.galaxyBackground.setScale(backgroundScale);
 
     for (const planet of this.galaxy.getPlanets()) {
       const angle = Phaser.Math.DegToRad(
@@ -130,10 +173,10 @@ export class GalacticHomeScene extends Phaser.Scene {
     })
 
     this.time.addEvent({
-      delay: 10000,
+      delay: 5000,
       callback: () => {
-        const randomX = Math.random() * width;
-        const randomY = Math.random() * height;
+        const [randomX, randomY] = this.getValideRandomPosition([this.starCounter.getCovergage(), this.musicLocker.getCovergage()]);
+
         const star = this.add.image(
             randomX,
             randomY,
@@ -155,8 +198,25 @@ export class GalacticHomeScene extends Phaser.Scene {
       },
       loop: true,
     });
-
     
+  }
+
+  private getValideRandomPosition(coverages: [number, number, number, number][]): [number, y : number]{
+    const { width, height } = this.cameras.main;
+    let valide = false;
+    let randomX: number = 0;
+    let randomY: number = 0;
+    while (!valide) {
+      randomX = (Math.random() * (width - (SCREEN_PADDING * 4))) + (SCREEN_PADDING * 2);
+      randomY = (Math.random() * (height - (SCREEN_PADDING * 4))) + (SCREEN_PADDING * 2);
+      valide = true;
+      for (const coverage of coverages){
+        if ( valide && (randomX >= coverage[0] && randomX <= coverage[1] && randomY >= coverage[2] && randomY <= coverage[3])){
+          valide = false;
+        }
+      }
+    }
+    return [randomX, randomY];
   }
 
   update(

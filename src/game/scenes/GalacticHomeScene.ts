@@ -72,6 +72,14 @@ export class GalacticHomeScene extends Phaser.Scene {
       )
       .setOrigin(0.5);
 
+    const backgroundScale = Math.max(
+      width / this.galaxyBackground.width,
+      height / this.galaxyBackground.height
+    );
+
+    this.galaxyBackground.setScale(backgroundScale);
+
+    // MUSIQUE //
     this.backgroundMusic = this.sound.add(
         "background_music",
         {
@@ -112,13 +120,7 @@ export class GalacticHomeScene extends Phaser.Scene {
       this.musicLocker.hidePriceShow();
     })
 
-    const backgroundScale = Math.max(
-      width / this.galaxyBackground.width,
-      height / this.galaxyBackground.height
-    );
-
-    this.galaxyBackground.setScale(backgroundScale);
-
+    // PLANET //
     for (const planet of this.galaxy.getPlanets()) {
       const angle = Phaser.Math.DegToRad(
         ((planet.getStartingAngle() % 360) + 360) % 360
@@ -138,10 +140,15 @@ export class GalacticHomeScene extends Phaser.Scene {
         .setScale(PLANET_SCALE);
 
       planetImage.setData("name", planet.getProjectName())
-        .setData("description", planet.getProjectDescription());
+        .setData("description", planet.getProjectDescription())
+        .setData("route", planet.getPageWay());
 
       this.planets.push(planetImage);
-    }
+      planetImage.setInteractive()
+      .on("pointerdown", () => {
+        window.location.href = planet.getPageWay();
+      });
+    };
 
     const stars: Phaser.GameObjects.Image[] = [];
 
@@ -198,7 +205,7 @@ export class GalacticHomeScene extends Phaser.Scene {
       },
       loop: true,
     });
-    
+
   }
 
   private getValideRandomPosition(coverages: [number, number, number, number][]): [number, y : number]{

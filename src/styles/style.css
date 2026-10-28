@@ -168,6 +168,28 @@ code {
   box-sizing: border-box;
 }
 
+#app.project-page {
+  align-items: center;
+  justify-content: center;
+  color: #f7d749;
+  background: #080b1a;
+}
+
+#app.project-page h1 {
+  color: inherit;
+}
+
+#app.error-page {
+  align-items: center;
+  justify-content: center;
+  color: #f7d749;
+  background: #080b1a;
+}
+
+#app.error-page h1 {
+  color: inherit;
+}
+
 #center {
   display: flex;
   flex-direction: column;

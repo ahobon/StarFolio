@@ -1,3 +1,5 @@
+import Phaser from "phaser";
+
 export class PriceShow {
     private readonly scene: Phaser.Scene;
 
@@ -10,6 +12,9 @@ export class PriceShow {
     private readonly starPriceShow: Phaser.GameObjects.Text;
     private readonly WIDTH: number;
     private readonly HEIGHT: number = 60;
+    private scale = 1;
+    private item?: Phaser.GameObjects.Image;
+    private maxRightRatio = 1;
 
     constructor(scene: Phaser.Scene, starPrice: number) {
         this.scene = scene;
@@ -81,8 +86,13 @@ export class PriceShow {
 
         this.container.setDepth(1001);
         this.container.setSize(this.WIDTH, this.HEIGHT);
-        this.container.setPosition(screenWidth - this.WIDTH/2, this.HEIGHT/2)
+        this.updateScale();
+        this.container.setPosition(screenWidth - this.WIDTH / 2, this.HEIGHT / 2);
         this.container.setVisible(false);
+        this.scene.scale.on(Phaser.Scale.Events.RESIZE, this.onResize, this);
+        this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.scene.scale.off(Phaser.Scale.Events.RESIZE, this.onResize, this);
+        });
     }
 
     private updateStarPrice(value: number): void {
@@ -96,9 +106,41 @@ export class PriceShow {
         return this.container.height;
     }
 
+    private updateScale(): void {
+        if (!this.item) {
+            return;
+        }
+
+        this.scale = this.item.displayHeight / 72;
+        this.container.setScale(this.scale);
+    }
+
+    private onResize(): void {
+        this.layout();
+    }
+
+    public layout(item?: Phaser.GameObjects.Image): void {
+        if (item) {
+            this.item = item;
+        }
+        this.updateScale();
+
+        if (this.item && this.container.visible) {
+            const maxRightPosition = this.scene.cameras.main.width * this.maxRightRatio;
+            const [x, y] = this.getPosition(this.item, maxRightPosition);
+            this.container.setPosition(x, y);
+        }
+    }
+
     public calculatePSDPosition(item: Phaser.GameObjects.Image, maxPSDXPosition: number): [ PSDX: number, PSDY: number ] {    
-        const PANEL_WIDTH = this.getWidth();
-        const ITEM_PADDING = 10;
+        this.maxRightRatio = maxPSDXPosition / this.scene.cameras.main.width;
+        this.layout(item);
+        return this.getPosition(item, maxPSDXPosition);
+    }
+
+    private getPosition(item: Phaser.GameObjects.Image, maxPSDXPosition: number): [ PSDX: number, PSDY: number ] {
+        const PANEL_WIDTH = this.getWidth() * this.scale;
+        const ITEM_PADDING = 10 * this.scale;
 
         let PSDX: number;
 

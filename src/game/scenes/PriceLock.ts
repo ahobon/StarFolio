@@ -13,6 +13,7 @@ export class PriceLock {
 
     private readonly lockShadow: Phaser.GameObjects.Rectangle;
     private readonly moneyIcon: Phaser.GameObjects.Image;
+    private readonly initialWidth: number;
 
     constructor(scene: Phaser.Scene, item : Phaser.GameObjects.Image, price: number) {
         this.scene = scene;
@@ -22,6 +23,7 @@ export class PriceLock {
             this.price = price;
         }
         this.lockedItem = item;
+        this.initialWidth = item.displayWidth;
         
         this.lockShadow = this.scene.add.rectangle(
             0,
@@ -53,11 +55,19 @@ export class PriceLock {
         this.container.setInteractive();
     }
 
+    public layout(): void {
+        this.container
+            .setScale(this.lockedItem.displayWidth / this.initialWidth)
+            .setPosition(this.lockedItem.x, this.lockedItem.y);
+        this.priceShow.layout(this.lockedItem);
+    }
+
     public getCovergage() : [number, number, number, number]{
-        return [this.container.x - this.container.displayWidth/2 - 20,
-             this.container.x + this.container.displayWidth/2 + 20,
-              this.container.y - this.container.displayHeight/2 - 20,
-               this.container.y + this.container.displayHeight/2 + 20]
+        const padding = 20 * (this.container.displayWidth / this.initialWidth);
+        return [this.container.x - this.container.displayWidth/2 - padding,
+             this.container.x + this.container.displayWidth/2 + padding,
+              this.container.y - this.container.displayHeight/2 - padding,
+               this.container.y + this.container.displayHeight/2 + padding]
     }
 
 

@@ -1,3 +1,5 @@
+import Phaser from "phaser";
+
 export class ProjectSmallDetails {
     private readonly scene: Phaser.Scene;
 
@@ -10,8 +12,6 @@ export class ProjectSmallDetails {
     private readonly titleText: Phaser.GameObjects.Text;
     private readonly descriptionText: Phaser.GameObjects.Text;
 
-    // Configuration
-    private readonly MAX_WIDTH = 350;
     private readonly padding = 15;
 
     constructor(scene: Phaser.Scene) {
@@ -62,10 +62,7 @@ export class ProjectSmallDetails {
             {
                 fontSize: "16px",
                 color: "#E2F0FF",
-                fontStyle: "600",
-                wordWrap: {
-                    width: this.MAX_WIDTH
-                }
+                fontStyle: "600"
             }
         );
 
@@ -76,13 +73,6 @@ export class ProjectSmallDetails {
             this.titleText,
             this.descriptionText
         ]);
-
-        this.descriptionText.setWordWrapWidth(
-            this.MAX_WIDTH
-        );
-        this.titleText.setWordWrapWidth(
-            this.MAX_WIDTH
-        );
 
         this.container.setDepth(1000);
 
@@ -105,13 +95,21 @@ export class ProjectSmallDetails {
         this.container.setSize(width, height);
     }
 
-    public calculatePSDPosition(planet: Phaser.GameObjects.Image, maxPSDXPosition: number, minPSDYPosition: number, maxPSDYPosition: number): { PSDX: number; PSDY: number } {    
-        this.show(
-            -1000,
-            -1000,
-            planet.getData("name"),
-            planet.getData("description")
+    public calculatePSDPosition(
+        planet: Phaser.GameObjects.Image,
+        title: string,
+        description: string,
+        minPSDXPosition: number,
+        maxPSDXPosition: number,
+        minPSDYPosition: number,
+        maxPSDYPosition: number
+    ): { PSDX: number; PSDY: number } {
+        const viewport = this.scene.cameras.main;
+        const maxPanelWidth = Math.min(
+            viewport.width / 4,
+            maxPSDXPosition - minPSDXPosition
         );
+        this.updateContent(title, description, maxPanelWidth);
         
         const PANEL_WIDTH = this.getWidth();
         const PANEL_HEIGHT = this.getHeight();
@@ -134,56 +132,92 @@ export class ProjectSmallDetails {
         } else {
             PSDX = planetLeft - PANEL_WIDTH / 2;
         }
+        PSDX = Phaser.Math.Clamp(
+            PSDX,
+            minPSDXPosition + PANEL_WIDTH / 2,
+            maxPSDXPosition - PANEL_WIDTH / 2
+        );
 
         PSDY = PANEL_HEIGHT / 2 + planetTop - 20;
 
-        if ( PSDY - PANEL_HEIGHT/2 < minPSDYPosition) {
-            PSDY = minPSDYPosition + PANEL_HEIGHT/2;
-        }
-
-        if (PSDY + PANEL_HEIGHT/2 > maxPSDYPosition) {
-            PSDY = maxPSDYPosition - PANEL_HEIGHT / 2;
-        }
+        PSDY = Phaser.Math.Clamp(
+            PSDY,
+            minPSDYPosition + PANEL_HEIGHT / 2,
+            maxPSDYPosition - PANEL_HEIGHT / 2
+        );
 
         return { PSDX, PSDY };
     }
 
-    public show( rawPSDX: number, rawPSDY: number, title: string, description: string): void {
-        const PSDX = rawPSDX;
-        const PSDY = rawPSDY;
-        // Mise à jour du contenu
+    private updateContent(title: string, description: string, maxWidth: number): void {
+        const viewportHeight = this.scene.cameras.main.height;
+        const titleFontSize = Math.max(18, Math.min(40, 30 * viewportHeight / 1080));
+        const descriptionFontSize = Math.max(14, Math.min(30, 22 * viewportHeight / 1080));
+        const maxTextWidth = Math.max(1, maxWidth - this.padding * 2 - 20);
+
+        this.titleText.setFontSize(titleFontSize);
+        this.titleText.setWordWrapWidth(maxTextWidth);
+        this.descriptionText.setFontSize(descriptionFontSize);
+        this.descriptionText.setWordWrapWidth(maxTextWidth);
         this.setTitleText(title);
         this.setDescriptionText(description);
+        this.truncateDescription(viewportHeight * 0.4);
 
-        // Calcul dynamique des dimensions
         const contentWidth = Math.max(
             this.titleText.width,
             this.descriptionText.width
         ) + this.padding * 2;
 
-        const contentHeight = this.titleText.height + this.descriptionText.height + this.padding * 2;
-        const width = contentWidth + 20;
+        const contentHeight =
+            this.titleText.height +
+            this.descriptionText.height +
+            this.padding * 2 +
+            5;
+        const width = Math.min(maxWidth, contentWidth + 20);
         const height = contentHeight + 20;
 
         this.setSize(width, height);
 
-        // Redimensionnement des rectangles
         this.backgroundShadow.setSize(width, contentHeight + 20);
-
         this.backgroundBorder.setSize(width - 15, height - 15);
-
         this.backgroundContent.setSize(contentWidth, contentHeight);
 
-        // Placement du texte
         this.titleText.setPosition(-contentWidth / 2 + this.padding, -contentHeight / 2 + this.padding);
 
         this.descriptionText.setPosition(-contentWidth / 2 + this.padding, 
             -contentHeight / 2 + this.padding + this.titleText.height + 5
         );
+    }
 
-        // Placement du panneau
+    private truncateDescription(maxHeight: number): void {
+        const lines = this.descriptionText.getWrappedText();
+        const lineHeight = this.descriptionText.height / Math.max(1, lines.length);
+        const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
+
+        if (lines.length <= maxLines) {
+            return;
+        }
+
+        const truncatedLines = lines.slice(0, maxLines);
+        let lastLine = truncatedLines[truncatedLines.length - 1];
+
+        while (lastLine.length > 0) {
+            truncatedLines[truncatedLines.length - 1] = `${lastLine.trimEnd()}...`;
+            this.descriptionText.setText(truncatedLines.join("\n"));
+
+            if (this.descriptionText.height <= maxHeight) {
+                return;
+            }
+
+            lastLine = lastLine.slice(0, -1);
+        }
+
+        truncatedLines[truncatedLines.length - 1] = "...";
+        this.descriptionText.setText(truncatedLines.join("\n"));
+    }
+
+    public show(PSDX: number, PSDY: number): void {
         this.container.setPosition(PSDX, PSDY);
-
         this.container.setVisible(true);
     }
 

@@ -12,9 +12,13 @@ import { ProjectSmallDetails } from "./ProjectSmallDetails";
 import { CountingStars } from "./CountingStars";
 import { PriceLock } from "./PriceLock";
 
-const PLANET_SCALE = 0.25;
-const STAR_SCALE = 0.08;
-const SCREEN_PADDING = 20
+const SCREEN_PADDING_RATIO = 0.03;
+const MIN_STAR_SIZE = 30;
+const MIN_PLANET_SIZE = 40;
+const BASE_PLANET_SIZE = 120;
+const BASE_VIEWPORT_WIDTH = 1280;
+const BASE_VIEWPORT_HEIGHT = 720;
+const PLANET_ASPECT_RATIO_THRESHOLD = 1.8;
 
 export class GalacticHomeScene extends Phaser.Scene {
   private galaxyBackground!: Phaser.GameObjects.Image;
@@ -40,6 +44,51 @@ export class GalacticHomeScene extends Phaser.Scene {
             image.y
         );
     return distance <= image.displayWidth / 2
+  }
+
+  private getScreenPadding(): number {
+    const { width, height } = this.cameras.main;
+    return Math.min(width, height) * SCREEN_PADDING_RATIO;
+  }
+
+  private layoutGalaxyBackground(): void {
+    const { width, height } = this.cameras.main;
+    const smallestBackgroundDimension = Math.min(
+      this.galaxyBackground.width,
+      this.galaxyBackground.height
+    );
+    const screenDiagonal = Math.hypot(width, height);
+    const backgroundScale = screenDiagonal / smallestBackgroundDimension;
+
+    this.galaxyBackground
+      .setPosition(width / 2, height / 2)
+      .setScale(backgroundScale);
+  }
+
+  private getMusicButtonSize(): number {
+    const { width, height } = this.cameras.main;
+    const screenScale = Math.sqrt((width / 1280) * (height / 720));
+    return Phaser.Math.Clamp(72 * screenScale, 44, 104);
+  }
+
+  private getStarSize(): number {
+    const { width, height } = this.cameras.main;
+    return Math.max(MIN_STAR_SIZE, Math.min(width, height) / 18);
+  }
+
+  private layoutMusicButton(): void {
+    const { width, height } = this.cameras.main;
+    const buttonSize = this.getMusicButtonSize();
+    const buttonGap = Math.min(width, height) * 0.01;
+    const rightPadding = width * SCREEN_PADDING_RATIO * 0.5;
+
+    this.audioButton
+      .setDisplaySize(buttonSize, buttonSize)
+      .setPosition(
+        width - rightPadding - buttonSize / 2,
+        this.starCounter.getHeight() + buttonGap + buttonSize / 2
+      );
+    this.musicLocker.layout();
   }
 
   preload(): void {
@@ -72,12 +121,11 @@ export class GalacticHomeScene extends Phaser.Scene {
       )
       .setOrigin(0.5);
 
-    const backgroundScale = Math.max(
-      width / this.galaxyBackground.width,
-      height / this.galaxyBackground.height
-    );
-
-    this.galaxyBackground.setScale(backgroundScale);
+    this.layoutGalaxyBackground();
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.layoutGalaxyBackground, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.layoutGalaxyBackground, this);
+    });
 
     // MUSIQUE //
     this.backgroundMusic = this.sound.add(
@@ -90,12 +138,9 @@ export class GalacticHomeScene extends Phaser.Scene {
     this.backgroundMusic.play();
     this.backgroundMusic.pause();
 
-    this.audioButton = this.add.image(
-      width - 40,
-      this.starCounter.getHeight() + 30,
-      "musicOFF"
-    )
-    .setScale(0.25)
+    const musicButtonSize = this.getMusicButtonSize();
+    this.audioButton = this.add.image(width, 0, "musicOFF")
+    .setDisplaySize(musicButtonSize, musicButtonSize)
     .setInteractive()
     .setDepth(500);
 
@@ -110,25 +155,52 @@ export class GalacticHomeScene extends Phaser.Scene {
       this.audioState = !this.audioState
     });
     this.musicLocker = PriceLock.lock(this, this.audioButton, 5);
+    this.layoutMusicButton();
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.layoutMusicButton, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.layoutMusicButton, this);
+    });
     this.musicLocker.container.on("pointerdown", () => {
       this.musicLocker.itemClicked(this.starCounter);
     })
     this.musicLocker.container.on("pointerover", () => {
-      this.musicLocker.showPriceShow(this.starCounter, width-SCREEN_PADDING);
+      this.musicLocker.showPriceShow(
+        this.starCounter,
+        this.cameras.main.width - this.getScreenPadding()
+      );
     })
     this.musicLocker.container.on("pointerout", () => {
       this.musicLocker.hidePriceShow();
     })
 
     // PLANET //
+    const getPlanetLayoutScale = (): number => {
+      const { width: screenWidth, height: screenHeight } = this.cameras.main;
+      const aspectRatio =
+        Math.max(screenWidth, screenHeight) / Math.min(screenWidth, screenHeight);
+      return Math.max(1, aspectRatio / PLANET_ASPECT_RATIO_THRESHOLD);
+    };
+    const getPlanetSize = (): number => {
+      const { width: screenWidth, height: screenHeight } = this.cameras.main;
+      const viewportScale = Math.sqrt(
+        (screenWidth * screenHeight) /
+          (BASE_VIEWPORT_WIDTH * BASE_VIEWPORT_HEIGHT)
+      );
+      return Math.max(MIN_PLANET_SIZE, BASE_PLANET_SIZE * viewportScale);
+    };
+
     for (const planet of this.galaxy.getPlanets()) {
       const angle = Phaser.Math.DegToRad(
         ((planet.getStartingAngle() % 360) + 360) % 360
       );
 
-      const x = width / 2 + planet.getDistance() * Math.cos(angle);
+      const orbitRadius =
+        planet.getDistance() *
+        (Math.min(width, height) / 200) *
+        getPlanetLayoutScale();
+      const x = width / 2 + orbitRadius * Math.cos(angle);
 
-      const y = height / 2 + planet.getDistance() * Math.sin(angle);
+      const y = height / 2 + orbitRadius * Math.sin(angle);
 
       const planetImage = this.add.image(
           x,
@@ -136,12 +208,13 @@ export class GalacticHomeScene extends Phaser.Scene {
           `${planet
             .getProjectName()
             .replace(/[\s-]/g, "_")}_planet`
-        )
-        .setScale(PLANET_SCALE);
+        );
+      planetImage.setScale(getPlanetSize() / planetImage.width);
 
       planetImage.setData("name", planet.getProjectName())
         .setData("description", planet.getProjectDescription())
-        .setData("route", planet.getPageWay());
+        .setData("route", planet.getPageWay())
+        .setData("orbitPercentage", planet.getDistance());
 
       this.planets.push(planetImage);
       planetImage.setInteractive()
@@ -151,46 +224,116 @@ export class GalacticHomeScene extends Phaser.Scene {
     };
 
     const stars: Phaser.GameObjects.Image[] = [];
+    let previousWidth = width;
+    let previousHeight = height;
+
+    const resizeObjects = (): void => {
+      const { width: currentWidth, height: currentHeight } = this.cameras.main;
+      const previousCenterX = previousWidth / 2;
+      const previousCenterY = previousHeight / 2;
+      const currentCenterX = currentWidth / 2;
+      const currentCenterY = currentHeight / 2;
+      const currentViewportSize = Math.min(currentWidth, currentHeight);
+      const coverages = [
+        this.starCounter.getCovergage(),
+        this.musicLocker.getCovergage(),
+      ];
+
+      this.planets.forEach((planet) => {
+        const offsetX = planet.x - previousCenterX;
+        const offsetY = planet.y - previousCenterY;
+        const angle = Math.atan2(offsetY, offsetX);
+        const orbitPercentage: number = planet.getData("orbitPercentage");
+        const orbitRadius =
+          orbitPercentage *
+          (currentViewportSize / 200) *
+          getPlanetLayoutScale();
+
+        planet
+          .setPosition(
+            currentCenterX + Math.cos(angle) * orbitRadius,
+            currentCenterY + Math.sin(angle) * orbitRadius
+          )
+          .setScale(getPlanetSize() / planet.width);
+      });
+
+      for (let index = stars.length - 1; index >= 0; index--) {
+        const star = stars[index];
+        const x = (star.x / previousWidth) * currentWidth;
+        const y = (star.y / previousHeight) * currentHeight;
+        const position = this.isPositionAvailable(x, y, coverages)
+          ? [x, y] as [number, number]
+          : this.getValideRandomPosition(coverages);
+
+        if (!position) {
+          star.destroy();
+          stars.splice(index, 1);
+          continue;
+        }
+
+        star
+          .setPosition(position[0], position[1])
+          .setScale(this.getStarSize() / star.width);
+      }
+
+      previousWidth = currentWidth;
+      previousHeight = currentHeight;
+      this.detailsPanel.hide();
+    };
+
+    this.scale.on(Phaser.Scale.Events.RESIZE, resizeObjects);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, resizeObjects);
+    });
 
     this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
       this.planets.forEach(
       (planet) => {
         if(this.is_point_over(pointer, planet)){
-          planet.setScale(PLANET_SCALE * 1.2);
+          planet.setScale((getPlanetSize() / planet.width) * 1.2);
 
+          const { width: currentWidth, height: currentHeight } = this.cameras.main;
+          const currentPadding = this.getScreenPadding();
           const { PSDX, PSDY } = this.detailsPanel.calculatePSDPosition(
             planet,
-            width - SCREEN_PADDING,
-            SCREEN_PADDING,
-            height - SCREEN_PADDING
+            planet.getData("name"),
+            planet.getData("description"),
+            currentPadding,
+            currentWidth - currentPadding,
+            currentPadding,
+            currentHeight - currentPadding
           );
 
-          this.detailsPanel.show(
-              PSDX,
-              PSDY,
-              planet.getData("name"),
-              planet.getData("description")
-          );
+          this.detailsPanel.show(PSDX, PSDY);
         }else{
-          if (planet.scale != PLANET_SCALE){
-          planet.setScale(PLANET_SCALE);
-          this.detailsPanel.hide();
-        }}
+          const planetScale = getPlanetSize() / planet.width;
+          if (planet.scale !== planetScale) {
+            planet.setScale(planetScale);
+            this.detailsPanel.hide();
+          }
+        }
       })
     })
 
     this.time.addEvent({
       delay: 5000,
       callback: () => {
-        const [randomX, randomY] = this.getValideRandomPosition([this.starCounter.getCovergage(), this.musicLocker.getCovergage()]);
+        const position = this.getValideRandomPosition([
+          this.starCounter.getCovergage(),
+          this.musicLocker.getCovergage(),
+        ]);
+        if (!position) {
+          return;
+        }
+        const [randomX, randomY] = position;
 
         const star = this.add.image(
             randomX,
             randomY,
             "star_default"
           )
-          .setScale(STAR_SCALE)
           .setInteractive();
+        star.setScale(this.getStarSize() / star.width);
 
         star.on("pointerdown", () => {
             this.starCounter.starClicked();
@@ -208,22 +351,41 @@ export class GalacticHomeScene extends Phaser.Scene {
 
   }
 
-  private getValideRandomPosition(coverages: [number, number, number, number][]): [number, y : number]{
+  private isPositionAvailable(
+    x: number,
+    y: number,
+    coverages: [number, number, number, number][]
+  ): boolean {
+    return coverages.every(
+      ([left, right, top, bottom]) =>
+        x < left || x > right || y < top || y > bottom
+    );
+  }
+
+  private getValideRandomPosition(
+    coverages: [number, number, number, number][]
+  ): [number, number] | undefined {
     const { width, height } = this.cameras.main;
-    let valide = false;
-    let randomX: number = 0;
-    let randomY: number = 0;
-    while (!valide) {
-      randomX = (Math.random() * (width - (SCREEN_PADDING * 4))) + (SCREEN_PADDING * 2);
-      randomY = (Math.random() * (height - (SCREEN_PADDING * 4))) + (SCREEN_PADDING * 2);
-      valide = true;
-      for (const coverage of coverages){
-        if ( valide && (randomX >= coverage[0] && randomX <= coverage[1] && randomY >= coverage[2] && randomY <= coverage[3])){
-          valide = false;
+    const screenPadding = this.getScreenPadding();
+
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const x = Math.random() * (width - screenPadding * 4) + screenPadding * 2;
+      const y = Math.random() * (height - screenPadding * 4) + screenPadding * 2;
+      if (this.isPositionAvailable(x, y, coverages)) {
+        return [x, y];
+      }
+    }
+
+    const step = Math.max(10, screenPadding);
+    for (let y = screenPadding * 2; y <= height - screenPadding * 2; y += step) {
+      for (let x = screenPadding * 2; x <= width - screenPadding * 2; x += step) {
+        if (this.isPositionAvailable(x, y, coverages)) {
+          return [x, y];
         }
       }
     }
-    return [randomX, randomY];
+
+    return undefined;
   }
 
   update(

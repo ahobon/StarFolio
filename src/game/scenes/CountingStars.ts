@@ -1,3 +1,5 @@
+import Phaser from "phaser";
+
 export class CountingStars {
     private readonly scene: Phaser.Scene;
 
@@ -10,14 +12,14 @@ export class CountingStars {
     private starAmount: number;
     private readonly starAmountShow: Phaser.GameObjects.Text;
 
-    private WIDTH : number = 160
-    private HEIGHT : number = 70;
+    private WIDTH = 160;
+    private HEIGHT = 70;
+    private coveragePadding = 20;
+    private starIcon!: Phaser.GameObjects.Image;
 
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
         this.starAmount = 0;
-        const screenWidth = this.scene.cameras.main.width;
-        
         this.backgroundShadow = this.scene.add.rectangle(
             0,
             0,
@@ -56,19 +58,19 @@ export class CountingStars {
             }
         );
 
-        const starImage = this.scene.add.image(
+        this.starIcon = this.scene.add.image(
             this.WIDTH/2 - 25 - 20,
             0,
             "star_default"
         )
         .setScale(0.08)
 
-        this.container = this.scene.add.container(screenWidth, 0, [
+        this.container = this.scene.add.container(0, 0, [
             this.backgroundShadow,
             this.backgroundBorder,
             this.backgroundContent,
             this.starAmountShow,
-            starImage
+            this.starIcon
         ]);
 
         this.updateStarAmount(0);
@@ -77,8 +79,36 @@ export class CountingStars {
         this.backgroundContent.setSize(this.WIDTH - 20, this.HEIGHT - 20);
 
         this.container.setDepth(999);
-        this.container.setPosition(screenWidth - this.WIDTH/2, this.HEIGHT/2)
+        this.layout();
+        this.scene.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
+        this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.scene.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
+        });
         this.container.setVisible(true);
+    }
+
+    public layout(): void {
+        const { width: screenWidth, height: screenHeight } = this.scene.cameras.main;
+        const screenScale =
+            0.35 * (screenWidth / 1280) + 0.65 * (screenHeight / 720);
+        const scale = Math.max(screenScale, 120 / 160, 52 / 70);
+        this.WIDTH = 160 * scale;
+        this.HEIGHT = 70 * scale;
+        this.coveragePadding = 20 * scale;
+
+        this.backgroundShadow.setSize(this.WIDTH, this.HEIGHT);
+        this.backgroundBorder.setSize(this.WIDTH - 15 * scale, this.HEIGHT - 15 * scale);
+        this.backgroundContent.setSize(this.WIDTH - 20 * scale, this.HEIGHT - 20 * scale);
+        this.starAmountShow
+            .setFontSize(Math.max(16, 28 * scale))
+            .setOrigin(0.5)
+            .setAlign("center")
+            .setPosition(-this.WIDTH / 4, 0);
+        this.starIcon
+            .setPosition(this.WIDTH / 2 - 45 * scale, 0)
+            .setScale(0.08 * scale);
+
+        this.container.setPosition(screenWidth - this.WIDTH / 2, this.HEIGHT / 2);
     }
 
     private updateStarAmount(value: number): void {
@@ -105,7 +135,7 @@ export class CountingStars {
     }
 
     public getCovergage() : [number, number, number, number]{
-        return [this.container.x - this.WIDTH/2 - 20, this.container.x + this.WIDTH/2 + 20, this.container.y - this.HEIGHT/2 - 20, this.container.y + this.HEIGHT/2 + 20]
+        return [this.container.x - this.WIDTH/2 - this.coveragePadding, this.container.x + this.WIDTH/2 + this.coveragePadding, this.container.y - this.HEIGHT/2 - this.coveragePadding, this.container.y + this.HEIGHT/2 + this.coveragePadding]
     }
 
     public getWidth(): number {

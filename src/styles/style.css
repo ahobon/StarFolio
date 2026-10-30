@@ -168,6 +168,17 @@ code {
   box-sizing: border-box;
 }
 
+#app.game-page {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+}
+
 #app.project-page {
   align-items: center;
   justify-content: center;
@@ -320,4 +331,8 @@ code {
 #app canvas {
   display: block;
   width: 100%;
+}
+
+#app.game-page canvas {
+  height: 100%;
 }

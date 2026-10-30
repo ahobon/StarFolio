@@ -10,10 +10,12 @@ import musicONUrl from "../../assets/audio/starFolioMusicON.png";
 import { Galaxy } from "../../backend/models/Galaxy";
 import { ProjectSmallDetails } from "./ProjectSmallDetails";
 import { CountingStars } from "./CountingStars";
+import { MenuBare } from "./MenuBare";
 import { PriceLock } from "./PriceLock";
 
 const SCREEN_PADDING_RATIO = 0.03;
 const MIN_STAR_SIZE = 30;
+const STAR_COVERAGE_GAP = 5;
 const MIN_PLANET_SIZE = 40;
 const BASE_PLANET_SIZE = 120;
 const BASE_VIEWPORT_WIDTH = 1280;
@@ -26,6 +28,7 @@ export class GalacticHomeScene extends Phaser.Scene {
   private detailsPanel!: ProjectSmallDetails;
   private readonly galaxy = new Galaxy();
   private starCounter! : CountingStars;
+  private menuBare! : MenuBare;
   private audioButton! : Phaser.GameObjects.Image;
   private audioState : boolean = false;
   private backgroundMusic! : Phaser.Sound.BaseSound;
@@ -74,6 +77,22 @@ export class GalacticHomeScene extends Phaser.Scene {
   private getStarSize(): number {
     const { width, height } = this.cameras.main;
     return Math.max(MIN_STAR_SIZE, Math.min(width, height) / 18);
+  }
+
+  private getStarSpawnCoverages(): [number, number, number, number][] {
+    const padding = this.getStarSize() / 2 + STAR_COVERAGE_GAP;
+    const objectCoverages = [
+      this.starCounter.getCovergage(),
+      this.menuBare.getCoverage(),
+      this.musicLocker.getCovergage(),
+    ];
+
+    return objectCoverages.map(([left, right, top, bottom]) => [
+      left - padding,
+      right + padding,
+      top - padding,
+      bottom + padding,
+    ]);
   }
 
   private layoutMusicButton(): void {
@@ -223,6 +242,13 @@ export class GalacticHomeScene extends Phaser.Scene {
       });
     };
 
+    this.menuBare = new MenuBare(
+      this.planets,
+      this,
+      0,
+      0
+    );
+
     const stars: Phaser.GameObjects.Image[] = [];
     let previousWidth = width;
     let previousHeight = height;
@@ -234,10 +260,7 @@ export class GalacticHomeScene extends Phaser.Scene {
       const currentCenterX = currentWidth / 2;
       const currentCenterY = currentHeight / 2;
       const currentViewportSize = Math.min(currentWidth, currentHeight);
-      const coverages = [
-        this.starCounter.getCovergage(),
-        this.musicLocker.getCovergage(),
-      ];
+      const coverages = this.getStarSpawnCoverages();
 
       this.planets.forEach((planet) => {
         const offsetX = planet.x - previousCenterX;
@@ -318,10 +341,9 @@ export class GalacticHomeScene extends Phaser.Scene {
     this.time.addEvent({
       delay: 5000,
       callback: () => {
-        const position = this.getValideRandomPosition([
-          this.starCounter.getCovergage(),
-          this.musicLocker.getCovergage(),
-        ]);
+        const position = this.getValideRandomPosition(
+          this.getStarSpawnCoverages()
+        );
         if (!position) {
           return;
         }

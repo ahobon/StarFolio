@@ -14,7 +14,6 @@ export class CountingStars {
 
     private WIDTH = 160;
     private HEIGHT = 70;
-    private coveragePadding = 20;
     private starIcon!: Phaser.GameObjects.Image;
 
     constructor(scene: Phaser.Scene) {
@@ -94,7 +93,6 @@ export class CountingStars {
         const scale = Math.max(screenScale, 120 / 160, 52 / 70);
         this.WIDTH = 160 * scale;
         this.HEIGHT = 70 * scale;
-        this.coveragePadding = 20 * scale;
 
         this.backgroundShadow.setSize(this.WIDTH, this.HEIGHT);
         this.backgroundBorder.setSize(this.WIDTH - 15 * scale, this.HEIGHT - 15 * scale);
@@ -135,7 +133,12 @@ export class CountingStars {
     }
 
     public getCovergage() : [number, number, number, number]{
-        return [this.container.x - this.WIDTH/2 - this.coveragePadding, this.container.x + this.WIDTH/2 + this.coveragePadding, this.container.y - this.HEIGHT/2 - this.coveragePadding, this.container.y + this.HEIGHT/2 + this.coveragePadding]
+        return [
+            this.container.x - this.WIDTH / 2,
+            this.container.x + this.WIDTH / 2,
+            this.container.y - this.HEIGHT / 2,
+            this.container.y + this.HEIGHT / 2,
+        ];
     }
 
     public getWidth(): number {

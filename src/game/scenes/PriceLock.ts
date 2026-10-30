@@ -63,11 +63,12 @@ export class PriceLock {
     }
 
     public getCovergage() : [number, number, number, number]{
-        const padding = 20 * (this.container.displayWidth / this.initialWidth);
-        return [this.container.x - this.container.displayWidth/2 - padding,
-             this.container.x + this.container.displayWidth/2 + padding,
-              this.container.y - this.container.displayHeight/2 - padding,
-               this.container.y + this.container.displayHeight/2 + padding]
+        return [
+            this.container.x - this.container.displayWidth / 2,
+            this.container.x + this.container.displayWidth / 2,
+            this.container.y - this.container.displayHeight / 2,
+            this.container.y + this.container.displayHeight / 2,
+        ];
     }
 
 

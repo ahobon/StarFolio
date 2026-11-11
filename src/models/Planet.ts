@@ -1,10 +1,10 @@
 export class Planet {
     private projectName: string;
     private projectDescription: string;
-    private pageWay : string;
+    private route: string;
     private imageName: string;
-    private StartingAngle: number;
-    private distance: number;
+    private startingAngle: number;
+    private orbitPercentage: number;
 
     public getProjectName(): string {
         return this.projectName;
@@ -12,25 +12,25 @@ export class Planet {
     public getProjectDescription(): string {
         return this.projectDescription;
     }
-    public getPageWay(): string {
-        return this.pageWay;
+    public getRoute(): string {
+        return this.route;
     }
     public getImageName(): string {
         return this.imageName;
     }
     public getStartingAngle(): number {
-        return this.StartingAngle;
+        return this.startingAngle;
     }
-    public getDistance(): number {
-        return this.distance;
+    public getOrbitPercentage(): number {
+        return this.orbitPercentage;
     }
 
-    constructor(projectName: string, projectDescription: string, pageWay: string, imageName: string, StartingAngle: number, distance: number) {
+    constructor(projectName: string, projectDescription: string, route: string, imageName: string, startingAngle: number, orbitPercentage: number) {
         this.projectName = projectName;
         this.projectDescription = projectDescription;
-        this.pageWay = pageWay;
+        this.route = route;
         this.imageName = imageName;
-        this.StartingAngle = StartingAngle;
-        this.distance = distance;
+        this.startingAngle = startingAngle;
+        this.orbitPercentage = orbitPercentage;
     }
 }

@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 
-export class ProjectSmallDetails {
+export class ProjectDetailsPanel {
     private readonly scene: Phaser.Scene;
 
     private readonly container: Phaser.GameObjects.Container;

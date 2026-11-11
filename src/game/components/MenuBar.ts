@@ -17,7 +17,7 @@ type WrappedTitle = {
     height: number;
 };
 
-export class MenuBare {
+export class MenuBar {
     private static readonly MENU_PANEL_DEPTH = 10000;
     private static readonly MENU_ROW_BACKING_DEPTH = 10001;
     private static readonly MENU_TITLE_DEPTH = 10002;
@@ -82,12 +82,12 @@ export class MenuBare {
                 fontStyle: "bold",
             })
             .setOrigin(0.5)
-            .setDepth(MenuBare.MENU_TITLE_DEPTH)
+            .setDepth(MenuBar.MENU_TITLE_DEPTH)
             .setVisible(false);
         this.menuBackground = this.scene.add
             .rectangle(0, 0, 0, 0, 0x000000, 0.8)
             .setOrigin(0.5)
-            .setDepth(MenuBare.MENU_PANEL_DEPTH)
+            .setDepth(MenuBar.MENU_PANEL_DEPTH)
             .setVisible(false)
             .setInteractive();
         for (const planet of this.planets) {
@@ -103,12 +103,12 @@ export class MenuBare {
             const backing = this.scene.add
                 .rectangle(0, 0, 0, 0, 0x000000, 0.8)
                 .setOrigin(0.5)
-                .setDepth(MenuBare.MENU_ROW_BACKING_DEPTH)
+                .setDepth(MenuBar.MENU_ROW_BACKING_DEPTH)
                 .setVisible(false);
             const background = this.scene.add
                 .rectangle(0, 0, 0, 0, 0xe2f0ff, 0)
                 .setOrigin(0.5)
-                .setDepth(MenuBare.MENU_TITLE_DEPTH)
+                .setDepth(MenuBar.MENU_TITLE_DEPTH)
                 .setVisible(false)
                 .setInteractive();
             const title = this.scene.add
@@ -119,7 +119,7 @@ export class MenuBare {
                     align: "left",
                 })
                 .setOrigin(0, 0.5)
-                .setDepth(MenuBare.MENU_TITLE_DEPTH + 1)
+                .setDepth(MenuBar.MENU_TITLE_DEPTH + 1)
                 .setVisible(false);
 
             const row: ProjectRow = {
@@ -158,7 +158,7 @@ export class MenuBare {
             this.backgroundContent,
             this.menuIcon,
         ]);
-        this.container.setDepth(MenuBare.MENU_BUTTON_DEPTH);
+        this.container.setDepth(MenuBar.MENU_BUTTON_DEPTH);
         this.container.on("pointerdown", this.toggleMenu, this);
         this.menuBackground.on("pointerdown", this.stopMenuClickPropagation, this);
         this.scene.input.on("pointermove", this.handlePointerMove, this);

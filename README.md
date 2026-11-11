@@ -21,5 +21,13 @@ npm run lint
 npm run build
 ```
 
-The Phaser game is configured in `src/game/GameConfig.ts`, starts in
-`src/game/index.ts`, and currently opens the `GalacticHomeScene`.
+## Project structure
+
+- `src/views/`: Vue pages rendered by the router.
+- `src/game/scenes/`: Phaser scenes; `GalacticHomeScene` is launched from `HomePage.vue`.
+- `src/game/components/`: reusable Phaser interface components.
+- `src/models/`: portfolio and planet data models.
+- `src/router/`: Vue Router routes.
+- `src/assets/`: imported game art and audio; `public/planets/` contains images loaded by URL.
+
+The Phaser game is configured in `src/game/GameConfig.ts`.

@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 
-export class CountingStars {
+export class StarCounter {
     private readonly scene: Phaser.Scene;
 
     private readonly container: Phaser.GameObjects.Container;
@@ -132,7 +132,7 @@ export class CountingStars {
         return this.starAmount;
     }
 
-    public getCovergage() : [number, number, number, number]{
+    public getCoverage() : [number, number, number, number]{
         return [
             this.container.x - this.WIDTH / 2,
             this.container.x + this.WIDTH / 2,

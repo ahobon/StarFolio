@@ -1,14 +1,14 @@
 import Phaser from "phaser";
 
-import { PriceShow } from "./PriceShow";
-import type { CountingStars } from "./CountingStars"
+import { PriceTooltip } from "./PriceTooltip";
+import type { StarCounter } from "./StarCounter";
 
 export class PriceLock {
     private readonly scene: Phaser.Scene;
 
     public readonly container: Phaser.GameObjects.Container;
     private readonly price: number;
-    private readonly priceShow: PriceShow;
+    private readonly priceTooltip: PriceTooltip;
     private readonly lockedItem: Phaser.GameObjects.Image;
 
     private readonly lockShadow: Phaser.GameObjects.Rectangle;
@@ -47,7 +47,7 @@ export class PriceLock {
             this.moneyIcon
         ]);
 
-        this.priceShow = new PriceShow(scene, this.price);
+        this.priceTooltip = new PriceTooltip(scene, this.price);
 
         this.container.setDepth(item.depth+3);
         this.container.setSize(item.displayWidth, item.displayHeight);
@@ -59,10 +59,10 @@ export class PriceLock {
         this.container
             .setScale(this.lockedItem.displayWidth / this.initialWidth)
             .setPosition(this.lockedItem.x, this.lockedItem.y);
-        this.priceShow.layout(this.lockedItem);
+        this.priceTooltip.layout(this.lockedItem);
     }
 
-    public getCovergage() : [number, number, number, number]{
+    public getCoverage() : [number, number, number, number]{
         return [
             this.container.x - this.container.displayWidth / 2,
             this.container.x + this.container.displayWidth / 2,
@@ -88,26 +88,26 @@ export class PriceLock {
         return locker
     }
     
-    public hasEnough(starCounter : CountingStars): boolean{
+    public hasEnough(starCounter : StarCounter): boolean{
         return starCounter.getStarAmount() >= this.price;
     }
 
-    public itemClicked(starCounter : CountingStars): boolean{
+    public itemClicked(starCounter : StarCounter): boolean{
         const isbought =  starCounter.buying(this.price)
         if (isbought) {
             this.hide()
-            this.hidePriceShow()
+            this.hidePriceTooltip()
         }
         return isbought
     }
 
-    public hidePriceShow(): void {
-        this.priceShow.hide();
+    public hidePriceTooltip(): void {
+        this.priceTooltip.hide();
     }
 
-    public showPriceShow(starCounter : CountingStars, maxRightPosition: number): void{
-        const [x , y] = this.priceShow.calculatePSDPosition(this.lockedItem, maxRightPosition)
-        this.priceShow.show(
+    public showPriceTooltip(starCounter : StarCounter, maxRightPosition: number): void{
+        const [x , y] = this.priceTooltip.calculatePSDPosition(this.lockedItem, maxRightPosition)
+        this.priceTooltip.show(
             x,
             y,
             this.hasEnough(starCounter)

@@ -1,17 +1,17 @@
 import Phaser from "phaser";
 
-import galaxyBackgroundUrl from "../../assets/backgrounds/ifalei_bg_starfolio.png";
-import backgroundMusicUrl from "../../assets/sounds/The_Beast_In_You_main_theme.mp3";
-import defaultStarUrl from "../../assets/stars/ifalei_etoile_starfolio.png";
+import galaxyBackgroundUrl from "../../assets/backgrounds/ifalei-galaxy-background.png";
+import backgroundMusicUrl from "../../assets/sounds/the-beast-in-you-main-theme.mp3";
+import defaultStarUrl from "../../assets/stars/ifalei-star-starfolio.png";
 
-import musicOFFUrl from "../../assets/audio/starFolioMusicOFF.png";
-import musicONUrl from "../../assets/audio/starFolioMusicON.png";
+import musicOFFUrl from "../../assets/audio/starfolio-music-off.png";
+import musicONUrl from "../../assets/audio/starfolio-music-on.png";
 
-import { Galaxy } from "../../backend/models/Galaxy";
-import { ProjectSmallDetails } from "./ProjectSmallDetails";
-import { CountingStars } from "./CountingStars";
-import { MenuBare } from "./MenuBare";
-import { PriceLock } from "./PriceLock";
+import { Galaxy } from "../../models/Galaxy";
+import { ProjectDetailsPanel } from "../components/ProjectDetailsPanel";
+import { StarCounter } from "../components/StarCounter";
+import { MenuBar } from "../components/MenuBar";
+import { PriceLock } from "../components/PriceLock";
 
 const SCREEN_PADDING_RATIO = 0.03;
 const MIN_STAR_SIZE = 30;
@@ -25,10 +25,10 @@ const PLANET_ASPECT_RATIO_THRESHOLD = 1.8;
 export class GalacticHomeScene extends Phaser.Scene {
   private galaxyBackground!: Phaser.GameObjects.Image;
   private planets: Phaser.GameObjects.Image[] = [];
-  private detailsPanel!: ProjectSmallDetails;
+  private detailsPanel!: ProjectDetailsPanel;
   private readonly galaxy = new Galaxy();
-  private starCounter! : CountingStars;
-  private menuBare! : MenuBare;
+  private starCounter! : StarCounter;
+  private menuBar! : MenuBar;
   private audioButton! : Phaser.GameObjects.Image;
   private audioState : boolean = false;
   private backgroundMusic! : Phaser.Sound.BaseSound;
@@ -39,7 +39,7 @@ export class GalacticHomeScene extends Phaser.Scene {
     this.galaxy.initPlanets();
   }
 
-  private is_point_over(pointer: Phaser.Input.Pointer, image: Phaser.GameObjects.Image) {
+  private isPointOver(pointer: Phaser.Input.Pointer, image: Phaser.GameObjects.Image) {
     const distance = Phaser.Math.Distance.Between(
             pointer.worldX,
             pointer.worldY,
@@ -82,9 +82,9 @@ export class GalacticHomeScene extends Phaser.Scene {
   private getStarSpawnCoverages(): [number, number, number, number][] {
     const padding = this.getStarSize() / 2 + STAR_COVERAGE_GAP;
     const objectCoverages = [
-      this.starCounter.getCovergage(),
-      this.menuBare.getCoverage(),
-      this.musicLocker.getCovergage(),
+      this.starCounter.getCoverage(),
+      this.menuBar.getCoverage(),
+      this.musicLocker.getCoverage(),
     ];
 
     return objectCoverages.map(([left, right, top, bottom]) => [
@@ -130,8 +130,8 @@ export class GalacticHomeScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.cameras.main;
 
-    this.detailsPanel = new ProjectSmallDetails(this);
-    this.starCounter = new CountingStars(this);
+    this.detailsPanel = new ProjectDetailsPanel(this);
+    this.starCounter = new StarCounter(this);
 
     this.galaxyBackground = this.add.image(
         width / 2,
@@ -183,13 +183,13 @@ export class GalacticHomeScene extends Phaser.Scene {
       this.musicLocker.itemClicked(this.starCounter);
     })
     this.musicLocker.container.on("pointerover", () => {
-      this.musicLocker.showPriceShow(
+      this.musicLocker.showPriceTooltip(
         this.starCounter,
         this.cameras.main.width - this.getScreenPadding()
       );
     })
     this.musicLocker.container.on("pointerout", () => {
-      this.musicLocker.hidePriceShow();
+      this.musicLocker.hidePriceTooltip();
     })
 
     // PLANET //
@@ -214,7 +214,7 @@ export class GalacticHomeScene extends Phaser.Scene {
       );
 
       const orbitRadius =
-        planet.getDistance() *
+        planet.getOrbitPercentage() *
         (Math.min(width, height) / 200) *
         getPlanetLayoutScale();
       const x = width / 2 + orbitRadius * Math.cos(angle);
@@ -232,17 +232,17 @@ export class GalacticHomeScene extends Phaser.Scene {
 
       planetImage.setData("name", planet.getProjectName())
         .setData("description", planet.getProjectDescription())
-        .setData("route", planet.getPageWay())
-        .setData("orbitPercentage", planet.getDistance());
+        .setData("route", planet.getRoute())
+        .setData("orbitPercentage", planet.getOrbitPercentage());
 
       this.planets.push(planetImage);
       planetImage.setInteractive()
       .on("pointerdown", () => {
-        window.location.href = planet.getPageWay();
+        window.location.href = planet.getRoute();
       });
     };
 
-    this.menuBare = new MenuBare(
+    this.menuBar = new MenuBar(
       this.planets,
       this,
       0,
@@ -286,7 +286,7 @@ export class GalacticHomeScene extends Phaser.Scene {
         const y = (star.y / previousHeight) * currentHeight;
         const position = this.isPositionAvailable(x, y, coverages)
           ? [x, y] as [number, number]
-          : this.getValideRandomPosition(coverages);
+          : this.getValidRandomPosition(coverages);
 
         if (!position) {
           star.destroy();
@@ -312,7 +312,7 @@ export class GalacticHomeScene extends Phaser.Scene {
     this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
       this.planets.forEach(
       (planet) => {
-        if(this.is_point_over(pointer, planet)){
+        if(this.isPointOver(pointer, planet)){
           planet.setScale((getPlanetSize() / planet.width) * 1.2);
 
           const { width: currentWidth, height: currentHeight } = this.cameras.main;
@@ -341,7 +341,7 @@ export class GalacticHomeScene extends Phaser.Scene {
     this.time.addEvent({
       delay: 5000,
       callback: () => {
-        const position = this.getValideRandomPosition(
+        const position = this.getValidRandomPosition(
           this.getStarSpawnCoverages()
         );
         if (!position) {
@@ -384,7 +384,7 @@ export class GalacticHomeScene extends Phaser.Scene {
     );
   }
 
-  private getValideRandomPosition(
+  private getValidRandomPosition(
     coverages: [number, number, number, number][]
   ): [number, number] | undefined {
     const { width, height } = this.cameras.main;

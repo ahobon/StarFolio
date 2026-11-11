@@ -14,6 +14,10 @@ const routes: RouteRecordRaw[] = [
     redirect: (to) => ({ path: HOME_PATH, query: to.query, hash: to.hash }),
   },
   {
+    path: "/StarFolio",
+    redirect: (to) => ({ path: HOME_PATH, query: to.query, hash: to.hash }),
+  },
+  {
     path: "/home",
     redirect: (to) => ({ path: HOME_PATH, query: to.query, hash: to.hash }),
   },

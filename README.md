@@ -24,19 +24,19 @@ npm run build
 ## GitHub Pages
 
 This repository is deployed as a project site at
-`https://ahobon.github.io/StarFolio/`. Build assets use that base path, and
-application routes use a URL hash so GitHub Pages does not need SPA fallback
-rewrites. Open the home page at `https://ahobon.github.io/StarFolio/#/home`;
-routes such as `/home` without the hash are not GitHub Pages paths.
+`https://ahobon.github.io/StarFolio/`. Build assets use that base path,
+application routes use a URL hash, and `public/404.html` redirects direct
+route requests such as `/StarFolio/home` into the app.
 
-To publish the latest build to the `gh-pages` branch:
+To build and publish the site to the `gh-pages` branch:
 
 ```sh
 npm run deploy
 ```
 
-In the repository's GitHub Pages settings, select `gh-pages` as the deployment
-branch and `/` as the folder.
+In the repository's GitHub Pages settings, set the source to deploy from a
+branch, then select `gh-pages` and `/` as the folder. Do not select the root of
+the source branch: it contains TypeScript source files, not the Vite build.
 
 ## Project structure
 

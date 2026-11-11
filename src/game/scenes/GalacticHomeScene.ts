@@ -113,7 +113,7 @@ export class GalacticHomeScene extends Phaser.Scene {
   preload(): void {
     for (const planet of this.galaxy.getPlanets()) {
       const planetImageName =`${planet.getProjectName().replace(/[\s-]/g, "_")}_planet`;
-      const imagePath =`/planets/${planet.getImageName()}`;
+      const imagePath = `${import.meta.env.BASE_URL}planets/${planet.getImageName()}`;
 
       this.load.image(planetImageName, imagePath);
     }
@@ -238,7 +238,7 @@ export class GalacticHomeScene extends Phaser.Scene {
       this.planets.push(planetImage);
       planetImage.setInteractive()
       .on("pointerdown", () => {
-        window.location.href = planet.getRoute();
+        window.location.href = `${import.meta.env.BASE_URL}#${planet.getRoute()}`;
       });
     };
 

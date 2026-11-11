@@ -147,7 +147,7 @@ export class MenuBar {
                     event: Phaser.Types.Input.EventData
                 ) => {
                     event.stopPropagation();
-                    window.location.href = route;
+                    window.location.href = `${import.meta.env.BASE_URL}#${route}`;
                 }
             );
             this.projectRows.push(row);

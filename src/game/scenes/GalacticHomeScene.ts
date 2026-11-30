@@ -8,10 +8,10 @@ import musicOFFUrl from "../../assets/audio/starfolio-music-off.png";
 import musicONUrl from "../../assets/audio/starfolio-music-on.png";
 
 import { Galaxy } from "../../models/Galaxy";
-import { ProjectDetailsPanel } from "../components/ProjectDetailsPanel";
-import { StarCounter } from "../components/StarCounter";
-import { MenuBar } from "../components/MenuBar";
-import { PriceLock } from "../components/PriceLock";
+import { ProjectDetailsPanel } from "../components/GalacticHome/ProjectDetailsPanel";
+import { StarCounter } from "../components/GalacticHome/StarCounter";
+import { MenuBar } from "../components/GalacticHome/MenuBar";
+import { PriceLock } from "../components/GalacticHome/PriceLock";
 
 const SCREEN_PADDING_RATIO = 0.03;
 const MIN_STAR_SIZE = 30;

@@ -8,9 +8,7 @@
   </head>
   <body>
     <script>
-      
-      // GitHub Pages hosts the app under /StarFolio/; other hosts (Netlify) use the root.
-      const base = window.location.hostname.endsWith("github.io") ? "/StarFolio/" : "/";
+      const base = "/StarFolio/";
       const pathname = window.location.pathname;
       const route = pathname.startsWith(base)
         ? pathname.slice(base.length)

@@ -69,6 +69,19 @@ h1 {
 .not-found-game-container {
   position: absolute;
   inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+
+.not-found-game-container--revealed {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.not-found-toggle-button {
+  width: clamp(40px, 6vw, 64px);
+  height: clamp(40px, 6vw, 64px);
 }
 
 .not-found-game-container canvas {

@@ -1,7 +1,9 @@
 import Phaser from "phaser";
+import { StarWallet } from "./StarWallet";
 
 export class StarCounter {
     private readonly scene: Phaser.Scene;
+    private readonly starWallet = new StarWallet();
 
     private readonly container: Phaser.GameObjects.Container;
 
@@ -9,7 +11,6 @@ export class StarCounter {
     private readonly backgroundBorder: Phaser.GameObjects.Rectangle;
     private readonly backgroundContent: Phaser.GameObjects.Rectangle;
 
-    private starAmount: number;
     private readonly starAmountShow: Phaser.GameObjects.Text;
 
     private WIDTH = 160;
@@ -18,7 +19,6 @@ export class StarCounter {
 
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
-        this.starAmount = 0;
         this.backgroundShadow = this.scene.add.rectangle(
             0,
             0,
@@ -110,29 +110,29 @@ export class StarCounter {
     }
 
     private updateStarAmount(value: number): void {
-        if (this.starAmount + value <1000){
-        this.starAmount += value;
-        this.starAmountShow.setText(this.starAmount.toString());
+        if (value > 0) {
+            this.starWallet.add(value);
         }
+        this.starAmountShow.setText(this.starWallet.getStarAmount().toString());
     }
 
-    public starClicked(): void{
-        this.updateStarAmount(1)
+    public starClicked(): void {
+        this.updateStarAmount(1);
     }
 
-    public buying(price: number): boolean{
-        const canBuy: boolean = this.getStarAmount() >= price
-        if (canBuy){
-            this.updateStarAmount(-price);
+    public buying(price: number): boolean {
+        const bought = this.starWallet.buying(price);
+        if (bought) {
+            this.starAmountShow.setText(this.starWallet.getStarAmount().toString());
         }
-        return canBuy;
+        return bought;
     }
 
-    public getStarAmount(): number{
-        return this.starAmount;
+    public getStarAmount(): number {
+        return this.starWallet.getStarAmount();
     }
 
-    public getCoverage() : [number, number, number, number]{
+    public getCoverage(): [number, number, number, number] {
         return [
             this.container.x - this.WIDTH / 2,
             this.container.x + this.WIDTH / 2,
@@ -144,7 +144,12 @@ export class StarCounter {
     public getWidth(): number {
         return this.WIDTH;
     }
+
     public getHeight(): number {
         return this.HEIGHT;
+    }
+
+    public setVisible(visible: boolean): void {
+        this.container.setVisible(visible);
     }
 }

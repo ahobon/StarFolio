@@ -9,9 +9,9 @@ import musicONUrl from "../../assets/audio/starfolio-music-on.png";
 
 import { Galaxy } from "../../models/Galaxy";
 import { ProjectDetailsPanel } from "../components/GalacticHome/ProjectDetailsPanel";
-import { StarCounter } from "../components/GalacticHome/StarCounter";
+import { StarCounter } from "../components/Generals/StarCounter";
 import { MenuBar } from "../components/GalacticHome/MenuBar";
-import { PriceLock } from "../components/GalacticHome/PriceLock";
+import { PriceLock } from "../components/Generals/PriceLock";
 
 const SCREEN_PADDING_RATIO = 0.03;
 const MIN_STAR_SIZE = 30;
@@ -21,6 +21,7 @@ const BASE_PLANET_SIZE = 120;
 const BASE_VIEWPORT_WIDTH = 1280;
 const BASE_VIEWPORT_HEIGHT = 720;
 const PLANET_ASPECT_RATIO_THRESHOLD = 1.8;
+const MUSIC_UNLOCKED_STORAGE_KEY = "starfolio-galactic-home-music-unlocked";
 
 export class GalacticHomeScene extends Phaser.Scene {
   private galaxyBackground!: Phaser.GameObjects.Image;
@@ -173,7 +174,12 @@ export class GalacticHomeScene extends Phaser.Scene {
       }
       this.audioState = !this.audioState
     });
-    this.musicLocker = PriceLock.lock(this, this.audioButton, 5);
+    this.musicLocker = PriceLock.lock(
+      this,
+      this.audioButton,
+      5,
+      MUSIC_UNLOCKED_STORAGE_KEY,
+    );
     this.layoutMusicButton();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layoutMusicButton, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

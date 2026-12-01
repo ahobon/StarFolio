@@ -10,6 +10,7 @@ const isPageTransitioning = ref(false);
 const notFoundGameContainer = ref<HTMLDivElement | null>(null);
 let appElement: HTMLElement | null = null;
 let notFoundGame: Phaser.Game | undefined;
+let isGamePaused = false;
 
 function togglePage(): void {
   if (isPageTransitioning.value) {
@@ -17,9 +18,13 @@ function togglePage(): void {
   }
 
   if (isPageHidden.value) {
-    notFoundGame?.destroy(true);
-    notFoundGame = undefined;
-  } else {
+    if (notFoundGame && !isGamePaused) {
+      notFoundGame.scene
+        .getScene("NotFoundCardGameScene")
+        .scene.pause();
+      isGamePaused = true;
+    }
+  } else if (!notFoundGame) {
     const container = notFoundGameContainer.value;
     if (!container) {
       throw new Error('Unable to start the not-found scene: the game container is missing.');
@@ -46,6 +51,12 @@ function togglePage(): void {
 function finishPageTransition(event: TransitionEvent): void {
   if (event.target === event.currentTarget && event.propertyName === 'transform') {
     isPageTransitioning.value = false;
+    if (isPageHidden.value && notFoundGame && isGamePaused) {
+      notFoundGame.scene
+        .getScene("NotFoundCardGameScene")
+        .scene.resume();
+      isGamePaused = false;
+    }
   }
 }
 
@@ -72,20 +83,26 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="relative flex-1 overflow-hidden">
-      <div ref="notFoundGameContainer" class="not-found-game-container" />
+      <div
+        ref="notFoundGameContainer"
+        class="not-found-game-container"
+        :class="{
+          'not-found-game-container--revealed':
+            isPageHidden && !isPageTransitioning,
+        }"
+      />
       <div
         class="not-found-page-content"
         :class="{ 'not-found-page-content--hidden': isPageHidden }"
-        @transitionend="finishPageTransition"
       >
         <button
           type="button"
           aria-label="Masquer le contenu"
           :disabled="isPageTransitioning"
-          class="absolute right-0 top-8 flex h-16 w-16 items-center justify-center rounded-l-lg bg-nightsky-dark transition-shadow hover:shadow-[0_-8px_16px_-8px_var(--color-nightsky-light),-8px_0_16px_-8px_var(--color-nightsky-light),0_8px_16px_-8px_var(--color-nightsky-light)]"
+          class="not-found-toggle-button absolute right-0 top-8 flex items-center justify-center rounded-l-lg bg-nightsky-dark transition-shadow hover:shadow-[0_-8px_16px_-8px_var(--color-nightsky-light),-8px_0_16px_-8px_var(--color-nightsky-light),0_8px_16px_-8px_var(--color-nightsky-light)]"
           @click="togglePage"
         >
-          <svg aria-hidden="true" class="h-10 w-10 fill-nightsky" viewBox="0 0 24 24">
+          <svg aria-hidden="true" class="h-[60%] w-[60%] fill-nightsky" viewBox="0 0 24 24">
             <path d="M19 3v18L4 12z" />
           </svg>
         </button>
@@ -108,16 +125,17 @@ onBeforeUnmount(() => {
         aria-hidden="true"
         class="not-found-page-wipe"
         :class="{ 'not-found-page-wipe--active': isPageHidden }"
+        @transitionend="finishPageTransition"
       />
 
       <button
         v-if="isPageHidden && !isPageTransitioning"
         type="button"
         aria-label="Afficher le contenu"
-        class="absolute left-0 top-8 flex h-16 w-16 items-center justify-center rounded-r-lg bg-nightsky-dark transition-shadow hover:shadow-[0_-8px_16px_-8px_var(--color-nightsky-light),8px_0_16px_-8px_var(--color-nightsky-light),0_8px_16px_-8px_var(--color-nightsky-light)]"
+        class="not-found-toggle-button absolute left-0 top-8 flex items-center justify-center rounded-r-lg bg-nightsky-dark transition-shadow hover:shadow-[0_-8px_16px_-8px_var(--color-nightsky-light),8px_0_16px_-8px_var(--color-nightsky-light),0_8px_16px_-8px_var(--color-nightsky-light)]"
         @click="togglePage"
       >
-        <svg aria-hidden="true" class="h-10 w-10 fill-nightsky" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="h-[60%] w-[60%] fill-nightsky" viewBox="0 0 24 24">
           <path d="M5 3v18l15-9z" />
         </svg>
       </button>

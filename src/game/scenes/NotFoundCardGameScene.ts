@@ -1,29 +1,38 @@
 import Phaser from "phaser";
+import cardBackUrl from "../../assets/cards/card_not_found_back_starfolio.png";
+import cardFrontUrl from "../../assets/cards/card_not_found_front_starfolio.png";
+import defaultStarUrl from "../../assets/stars/ifalei-star-starfolio.png";
+import { StarCounter } from "../components/Generals/StarCounter";
+import { NotFoundCardGame } from "../components/NotFoundCardGame/NotFoundCardGame";
+import {
+  NOT_FOUND_CARD_BACK_KEY,
+  NOT_FOUND_CARD_FRONT_KEY,
+} from "../components/NotFoundCardGame/NotFoundCard";
 
 export class NotFoundCardGameScene extends Phaser.Scene {
-  private message!: Phaser.GameObjects.Text;
+  private cardGame!: NotFoundCardGame;
+  private starCounter!: StarCounter;
 
   constructor() {
     super("NotFoundCardGameScene");
   }
 
-  create(): void {
-    this.message = this.add
-      .text(0, 0, "ça fonctionne", {
-        color: "#14d8e5",
-        fontFamily: "system-ui, sans-serif",
-        fontSize: "32px",
-      })
-      .setOrigin(0.5);
+  preload(): void {
+    this.load.image(NOT_FOUND_CARD_BACK_KEY, cardBackUrl);
+    this.load.image(NOT_FOUND_CARD_FRONT_KEY, cardFrontUrl);
+    this.load.image("star_default", defaultStarUrl);
+  }
 
-    this.layoutMessage();
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.layoutMessage, this);
+  create(): void {
+    this.starCounter = new StarCounter(this);
+    this.cardGame = new NotFoundCardGame(this, this.starCounter);
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.layoutCardGame, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.layoutMessage, this);
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.layoutCardGame, this);
     });
   }
 
-  private layoutMessage(): void {
-    this.message.setPosition(this.scale.width / 2, this.scale.height / 2);
+  private layoutCardGame(): void {
+    this.cardGame.layout();
   }
 }

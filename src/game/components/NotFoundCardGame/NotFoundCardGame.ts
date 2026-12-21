@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { PriceLock } from "../Generals/PriceLock";
 import { StarCounter } from "../Generals/StarCounter";
+import { createGameText } from "../Generals/createGameText";
 import { NotFoundCard } from "./NotFoundCard";
 
 const CARD_COUNT = 12;
@@ -59,8 +60,7 @@ export class NotFoundCardGame {
       .setAlpha(0.45);
     this.buttonBackground = scene.add.graphics();
     this.updateButtonAppearance();
-    const buttonText = scene.add
-      .text(0, 0, "Commencer", {
+    const buttonText = createGameText(scene, 0, 0, "Commencer", {
         color: "#800b92",
         fontFamily: "system-ui, sans-serif",
         fontSize: "28px",
@@ -68,8 +68,7 @@ export class NotFoundCardGame {
       })
       .setOrigin(0.5);
     this.scoreBox = scene.add.graphics().setDepth(1).setVisible(false);
-    this.scoreText = scene.add
-      .text(0, 0, "Score\n0", {
+    this.scoreText = createGameText(scene, 0, 0, "Score\n0", {
         color: "#14d8e5",
         fontFamily: "system-ui, sans-serif",
         fontSize: "24px",
@@ -79,8 +78,7 @@ export class NotFoundCardGame {
       .setOrigin(0.5)
       .setDepth(2)
       .setVisible(false);
-    this.scoreSummaryText = scene.add
-      .text(0, 0, "", {
+    this.scoreSummaryText = createGameText(scene, 0, 0, "", {
         color: "#14d8e5",
         fontFamily: "system-ui, sans-serif",
         fontSize: "22px",

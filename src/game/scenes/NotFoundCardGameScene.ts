@@ -1,7 +1,7 @@
 import Phaser from "phaser";
-import cardBackUrl from "../../assets/cards/card_not_found_back_starfolio.png";
-import cardFrontUrl from "../../assets/cards/card_not_found_front_starfolio.png";
-import defaultStarUrl from "../../assets/stars/ifalei-star-starfolio.png";
+import cardBackUrl from "../../assets/notFoundCardgame/images/card_not_found_back_starfolio.png";
+import cardFrontUrl from "../../assets/notFoundCardgame/images/card_not_found_front_starfolio.png";
+import defaultStarUrl from "../../assets/general/images/ifalei-star-starfolio.png";
 import { StarCounter } from "../components/Generals/StarCounter";
 import { NotFoundCardGame } from "../components/NotFoundCardGame/NotFoundCardGame";
 import {

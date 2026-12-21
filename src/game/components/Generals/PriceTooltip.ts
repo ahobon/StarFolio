@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { createGameText } from "./createGameText";
 
 export type PriceLockedItem =
   Phaser.GameObjects.Image | Phaser.GameObjects.Container;
@@ -23,7 +24,7 @@ export class PriceTooltip {
     this.scene = scene;
     const screenWidth = this.scene.cameras.main.width;
 
-    this.starPriceShow = this.scene.add.text(0, -12, "", {
+    this.starPriceShow = createGameText(this.scene, 0, -12, "", {
       fontSize: "24px",
       color: "#f7d749",
       fontStyle: "bold",

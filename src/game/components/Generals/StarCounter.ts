@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { StarWallet } from "./StarWallet";
+import { createGameText } from "./createGameText";
 
 export class StarCounter {
     private readonly scene: Phaser.Scene;
@@ -46,7 +47,8 @@ export class StarCounter {
             1
         );
 
-        this.starAmountShow = this.scene.add.text(
+        this.starAmountShow = createGameText(
+            this.scene,
             -this.WIDTH/2 + 25,
             -14,
             "",

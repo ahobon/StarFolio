@@ -1,8 +1,10 @@
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from "vue-router";
 import { Galaxy } from "../models/Galaxy";
 import HomePage from "../views/HomePage.vue";
+import Latice from "../views/Latice.vue";
 import NotFoundPage from "../views/NotFoundPage.vue";
 import ProjectPage from "../views/ProjectPage.vue";
+import WhoAmIPage from "../views/WhoAmIPage.vue";
 
 const HOME_PATH = "/home";
 const galaxy = new Galaxy();
@@ -18,7 +20,12 @@ const routes: RouteRecordRaw[] = [
   { path: HOME_PATH, component: HomePage },
   ...galaxy.getPlanets().map((planet) => ({
     path: planet.getRoute(),
-    component: ProjectPage,
+    component:
+      planet.getRoute() === "/projects/latice"
+        ? Latice
+        : planet.getRoute() === "/whoami"
+          ? WhoAmIPage
+          : ProjectPage,
   })),
   { path: "/404", component: NotFoundPage },
   { path: "/:pathMatch(.*)/404", component: NotFoundPage },

@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { createGameText } from "../Generals/createGameText";
 
 export const NOT_FOUND_CARD_BACK_KEY = "not-found-card-back";
 export const NOT_FOUND_CARD_FRONT_KEY = "not-found-card-front";
@@ -36,8 +37,7 @@ export class NotFoundCard {
       .setAlpha(0)
       .setVisible(false);
     this.cardImage = scene.add.image(0, 0, NOT_FOUND_CARD_BACK_KEY);
-    this.valueText = scene.add
-      .text(0, 0, String(this.cardValue), {
+    this.valueText = createGameText(scene, 0, 0, String(this.cardValue), {
         color: "#ffffff",
         fontFamily: "system-ui, sans-serif",
         fontSize: "30px",

@@ -1,11 +1,11 @@
 import Phaser from "phaser";
 
-import galaxyBackgroundUrl from "../../assets/backgrounds/ifalei-galaxy-background.png";
-import backgroundMusicUrl from "../../assets/sounds/the-beast-in-you-main-theme.mp3";
-import defaultStarUrl from "../../assets/stars/ifalei-star-starfolio.png";
+import galaxyBackgroundUrl from "../../assets/galacticHome/images/ifalei-galaxy-background.png";
+import backgroundMusicUrl from "../../assets/galacticHome/audio/the-beast-in-you-main-theme.mp3";
+import defaultStarUrl from "../../assets/general/images/ifalei-star-starfolio.png";
 
-import musicOFFUrl from "../../assets/audio/starfolio-music-off.png";
-import musicONUrl from "../../assets/audio/starfolio-music-on.png";
+import musicOFFUrl from "../../assets/galacticHome/images/starfolio-music-off.png";
+import musicONUrl from "../../assets/galacticHome/images/starfolio-music-on.png";
 
 import { Galaxy } from "../../models/Galaxy";
 import { ProjectDetailsPanel } from "../components/GalacticHome/ProjectDetailsPanel";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Phaser from "phaser";
-import { onBeforeUnmount, ref } from "vue";
+import { h, onBeforeUnmount, ref } from "vue";
 import { LaticeMemoryGameScene } from "../game/scenes/LaticeMemoryGameScene";
 import ProjectHeader from "../components/ProjectHeader.vue";
 
@@ -95,11 +95,49 @@ onBeforeUnmount(() => {
         class="project-game-page-content flex flex-col gap-4 bg-grey-halfdark bough:bg-nightsky-dark pb-5"
         :class="{ 'project-game-page-content--hidden': isGameVisible }"
       >
+
+      <!-- Case 0 : Résumé en tableau -->
+      <div class="w-[calc(100%-2.5rem)] max-w-250 mx-auto p-5 text-white mt-5">
+          <h2 class="text-left text-3xl font-bold mb-4">Résumé</h2>
+
+          <table class="w-full text-xl border-collapse border-2 border-grey">
+            <tbody class="[&_th]:text-left [&_td]:text-right [&_tr]:w-full [&_th]:w-[20%] [&_td]:w-[30%] [&_th]:pl-10 [&_td]:pr-10">
+              <tr class="border-b-2 border-grey">
+                <th class="p-2 font-bold">Date</th>
+                <td class="p-2 border-r-2 border-grey">Début 2025</td>
+                <th class="p-2 font-bold">Expérience</th>
+                <td class="p-2">conception logicielle</td>
+              </tr>
+
+              <tr class="border-b-2 border-grey">
+                <th class="p-2 font-bold">IDE</th>
+                <td class="p-2 border-r-2 border-grey">eclipse</td>
+                <th class="p-2 font-bold">//</th>
+                <td class="p-2">réalisation</td>
+              </tr>
+
+              <tr class="border-b-2 border-grey">
+                <th class="p-2 font-bold">Langage</th>
+                <td class="p-2 border-r-2 border-grey">Java et JavaFX</td>
+                <th class="p-2 font-bold">//</th>
+                <td class="p-2">Gestion de projet</td>
+              </tr>
+
+              <tr>
+                <th class="p-2 font-bold">IA</th>
+                <td class="p-2 border-r-2 border-grey">Documentation</td>
+                <th class="p-2 font-bold">//</th>
+                <td class="p-2">Qualité de développement</td>
+              </tr>
+            </tbody>
+          </table>
+      </div>
+
         <!-- case 1 -->
     <div class="border-2 border-grey w-[calc(100%-2.5rem)] max-w-250 mx-auto text-center p-5 text-white mt-5">
       <h2 class="text-left text-3xl font-bold">Contexte</h2>
       <div class="flex flex-col gap-4 justify-between items-center md:flex-row">
-        <p class="text-xl text-left w-full min-w-70 max-w-[70%]">Dans le cadre de notre BUT Informatique, nous avons été amenés à développer en équipe une version numérique du jeu de société Latice, à l'aide des technologies Java et JavaFX. Ce projet pédagogique avait pour objectif de nous faire apprendre et appliquer ce que l''on avait appris dans un projet de conception et réalisation logiciel. Il s'agissait de concevoir une application permettant de retrouver les mécaniques du jeu original dans un environnement numérique.</p>
+        <p class="text-xl text-left w-full min-w-70 max-w-[70%]">Dans le cadre de notre BUT Informatique, nous avons été amenés à développer en équipe une version numérique du jeu de société Latice, à l'aide des technologies Java et JavaFX. Ce projet pédagogique avait pour objectif de nous faire apprendre et appliquer ce que l'on avait appris dans un projet de conception et réalisation logiciel. Il s'agissait de concevoir une application permettant de retrouver les mécaniques du jeu original dans un environnement numérique.</p>
         <div class="flex gap-3 text-xl">
           <div class="flex flex-col gap-3 text-right w-23">
             <p class="">Année :</p>
@@ -151,15 +189,15 @@ onBeforeUnmount(() => {
       <div class="flex flex-col gap-4 justify-between items-center md:flex-row">
         <div class="flex flex-col gap-5 text-xl w-full">
           <div class="flex flex-col gap-3 text-left md:flex-row">
-            <p class="min-w-50">Annectdote marquante : </p>
+            <p class="min-w-55">Annectdote marquante : </p>
             <p class="min-w-50">Un camarade avait fait l'erreur d'utiliser un chemin absolu au lieu d'un chemin relatif, et il nous à fallut 3 mois pour trouver l'erreur.</p>
           </div>
           <div class="flex flex-col gap-3 text-left md:flex-row">
-            <p class="min-w-50">Prévu mais pas fait : </p>
+            <p class="min-w-55">Prévu mais pas fait : </p>
             <p class="min-w-50">Il était prévu de rajouter une fonctionnalité pour changer le thème du jeu. Le thème étant l'océan, nous voulions ajouter un thème médiéval.</p>
           </div>
           <div class="flex flex-col gap-3 text-left md:flex-row">
-            <p class="min-w-50">Utilisation de l'IA : </p>
+            <p class="min-w-55">Utilisation de l'IA : </p>
             <p class="min-w-50">Je n'ai pas utiliser l'IA dans ce projet pour du code, mais uniquement pour me documenter.</p>
           </div>
         </div>

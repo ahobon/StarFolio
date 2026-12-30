@@ -71,7 +71,7 @@ export class LaticeMemoryGameScene extends Phaser.Scene {
     this.bestScore = this.readBestScore();
     this.scoreBox = this.add.graphics().setVisible(false);
     this.scoreText = createGameText(this, 0, 0, "Score\n0", {
-      color: "#f5f5f5",
+      color: "#f0c81e",
       fontSize: "24px",
       fontStyle: "bold",
       align: "center",
@@ -79,7 +79,7 @@ export class LaticeMemoryGameScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setVisible(false);
     this.scoreSummaryText = createGameText(this, 0, 0, "", {
-      color: "#f5f5f5",
+      color: "#f0c81e",
       fontSize: "22px",
       fontStyle: "bold",
       align: "center",
@@ -91,7 +91,7 @@ export class LaticeMemoryGameScene extends Phaser.Scene {
 
     const buttonBackground = this.add.graphics();
     buttonBackground
-      .fillStyle(0x1e1e1e, 1)
+      .fillStyle(0x107ea1, 1)
       .fillRoundedRect(
         -START_BUTTON_WIDTH / 2,
         -START_BUTTON_HEIGHT / 2,
@@ -99,7 +99,7 @@ export class LaticeMemoryGameScene extends Phaser.Scene {
         START_BUTTON_HEIGHT,
         12,
       )
-      .lineStyle(2, 0xf5f5f5, 1)
+      .lineStyle(2, 0xf0c81e, 1)
       .strokeRoundedRect(
         -START_BUTTON_WIDTH / 2,
         -START_BUTTON_HEIGHT / 2,
@@ -113,7 +113,7 @@ export class LaticeMemoryGameScene extends Phaser.Scene {
       0,
       "Commencer",
       {
-        color: "#f5f5f5",
+        color: "#f0c81e",
         fontSize: "28px",
         fontStyle: "bold",
       },
@@ -292,7 +292,7 @@ export class LaticeMemoryGameScene extends Phaser.Scene {
 
     this.scoreBox
       .clear()
-      .fillStyle(0x808080, 0.35)
+      .fillStyle(0x107ea1, 0.35)
       .fillRoundedRect(
         boxLeft - 5,
         boxTop - 5,
@@ -300,9 +300,9 @@ export class LaticeMemoryGameScene extends Phaser.Scene {
         boxHeight + 10,
         13,
       )
-      .fillStyle(0x1e1e1e, 1)
+      .fillStyle(0x0c5785, 1)
       .fillRoundedRect(boxLeft, boxTop, boxWidth, boxHeight, 8)
-      .lineStyle(1, 0xf5f5f5, 0.65)
+      .lineStyle(1, 0x19d3dd, 0.65)
       .strokeRoundedRect(boxLeft, boxTop, boxWidth, boxHeight, 8);
     this.scoreText.setPosition(
       boxLeft + boxWidth / 2,

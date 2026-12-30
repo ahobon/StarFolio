@@ -11,7 +11,13 @@
   --color-grey-light: #f5f5f5;
   --color-grey: #808080;
   --color-grey-halfdark: #404040;
+  --color-latice-blue-dark: #0c5785;
+  --color-latice-blue-light: #19d3dd;
+  --color-latice-blue: #107ea1;
+  --color-latice-sunny: #ebe11e;
+  --color-latice-sunny-dark: #f0c81e;
 }
+@custom-variant coloured (&:where([data-theme="coloured"], [data-theme="coloured"] *));
 
 :root {
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
@@ -198,6 +204,10 @@ h1 {
 
 .project-page h1 {
   color: inherit;
+}
+
+.latice-game-wipe {
+  background: var(--color-latice-sunny-dark);
 }
 
 .error-page {

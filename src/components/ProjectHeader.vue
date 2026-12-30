@@ -1,32 +1,27 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
-
-interface ProjectHeaderStyle {
-  default: string;
-  colored: string;
-}
 
 const props = withDefaults(
   defineProps<{
     title: string;
-    headerStyle?: ProjectHeaderStyle;
-    onColorMode?: (enabled: boolean) => void;
+    coloredStyle?: string;
     onGame?: () => void;
   }>(),
   {
-    headerStyle: () => ({
-      default:
-        "border-b-grey-dark bg-grey-halfdark text-grey-light",
-      colored:
-        "border-b-grey-light bg-grey text-grey-light",
-    }),
+    coloredStyle: "",
   },
 );
 
 const router = useRouter();
+
 const isColorMode = ref(false);
 const isGameVisible = ref(false);
+
+onMounted(() => {
+  isColorMode.value =
+    document.documentElement.dataset.theme === "coloured";
+});
 
 function goToGalacticHome(): void {
   void router.push("/home");
@@ -34,7 +29,13 @@ function goToGalacticHome(): void {
 
 function toggleColorMode(): void {
   isColorMode.value = !isColorMode.value;
-  props.onColorMode?.(isColorMode.value);
+
+  if (isColorMode.value) {
+    document.documentElement.dataset.theme = "coloured";
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
+  console.log("Thème actuel :", document.documentElement.dataset.theme);
 }
 
 function toggleGame(): void {
@@ -45,33 +46,39 @@ function toggleGame(): void {
 
 <template>
   <header
-    class="flex w-full items-center justify-between border-b-5 px-5"
-    :class="
-      isColorMode ? props.headerStyle.colored : props.headerStyle.default
-    "
+    class="flex w-full items-center justify-between border-b-5 px-5
+          border-b-grey-dark bg-grey-halfdark text-grey-light
+          transition-[background-color,color,border-color,border-radius,box-shadow] duration-500 ease-in-out"
+    :class="props.coloredStyle"
   >
-    <p class="my-8 text-4xl font-medium tracking-[-1.68px]">
+    <p class="my-8 text-4xl font-medium tracking-[-1.68px] transition-[background-color,color,border-color,border-radius,box-shadow] duration-500">
       {{ title }}
     </p>
 
-    <div class="flex gap-3">
+    <div class="flex gap-3 transition-[background-color,color,border-color,border-radius,box-shadow] duration-500">
       <button
         type="button"
         aria-label="Retour à la page d'accueil"
-        class="cursor-pointer rounded border border-current px-3 py-2"
+        class="cursor-pointer rounded border border-current px-3 py-2 
+        transition-[background-color,color,border-color,border-radius,box-shadow] duration-500
+        hover:bg-grey-dark hover:border-white hover:shadow-[0_0_10px_var(--color-grey-light)]"
         @click="goToGalacticHome"
       >
         Accueil
       </button>
+
       <button
         type="button"
         aria-label="Activer ou désactiver le mode coloré"
         :aria-pressed="isColorMode"
-        class="cursor-pointer rounded border border-current px-3 py-2"
+        class="cursor-pointer rounded border border-current px-3 py-2 
+        transition-[background-color,color,border-color,border-radius,box-shadow] duration-500
+        hover:bg-grey-dark hover:border-white hover:shadow-[0_0_10px_var(--color-grey-light)]"
         @click="toggleColorMode"
       >
         Couleurs
       </button>
+
       <button
         type="button"
         :aria-label="
@@ -79,7 +86,9 @@ function toggleGame(): void {
             ? 'Afficher le contenu du projet'
             : 'Accéder au mini-jeu du projet'
         "
-        class="w-28 cursor-pointer rounded border border-current px-3 py-2"
+        class="cursor-pointer rounded border border-current px-3 py-2 
+        transition-[background-color,color,border-color,border-radius,box-shadow] duration-500
+        hover:bg-grey-dark hover:border-white hover:shadow-[0_0_10px_var(--color-grey-light)]"
         @click="toggleGame"
       >
         {{ isGameVisible ? "Projet" : "Mini-jeu" }}

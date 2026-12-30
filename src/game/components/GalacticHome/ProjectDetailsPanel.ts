@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { createGameText } from "../Generals/createGameText";
 
 export class ProjectDetailsPanel {
     private readonly scene: Phaser.Scene;
@@ -44,18 +45,20 @@ export class ProjectDetailsPanel {
             1
         );
 
-        this.titleText = this.scene.add.text(
+        this.titleText = createGameText(
+            this.scene,
             0,
             0,
             "",
             {
                 fontSize: "24px",
                 color: "#E2F0FF",
-                fontStyle: "bold italic"
+                fontStyle: "bold"
             }
         );
 
-        this.descriptionText = this.scene.add.text(
+        this.descriptionText = createGameText(
+            this.scene,
             0,
             0,
             "",
@@ -151,8 +154,8 @@ export class ProjectDetailsPanel {
 
     private updateContent(title: string, description: string, maxWidth: number): void {
         const viewportHeight = this.scene.cameras.main.height;
-        const titleFontSize = Math.max(18, Math.min(40, 30 * viewportHeight / 1080));
-        const descriptionFontSize = Math.max(14, Math.min(30, 22 * viewportHeight / 1080));
+        const titleFontSize = Math.max(20, Math.min(40, 30 * viewportHeight / 1080));
+        const descriptionFontSize = Math.max(16, Math.min(30, 22 * viewportHeight / 1080));
         const maxTextWidth = Math.max(1, maxWidth - this.padding * 2 - 20);
 
         this.titleText.setFontSize(titleFontSize);

@@ -1,0 +1,256 @@
+@import "tailwindcss";
+
+@theme {
+  /* Ajoute tes couleurs ici, par exemple : --color-brand: #123456; */
+  --color-nightsky: #00343b;
+  --color-nightsky-light: #006571;
+  --color-nightsky-dark: #001f25;
+  --color-purple-majenta: #800b92;
+  --color-cyan-neon: #14d8e5;
+  --color-grey-dark: #1e1e1e;
+  --color-grey-light: #f5f5f5;
+  --color-grey: #808080;
+  --color-grey-halfdark: #404040;
+  --color-latice-blue-dark: #0c5785;
+  --color-latice-blue-light: #19d3dd;
+  --color-latice-blue: #107ea1;
+  --color-latice-sunny: #ebe11e;
+  --color-latice-sunny-dark: #f0c81e;
+}
+@custom-variant coloured (&:where([data-theme="coloured"], [data-theme="coloured"] *));
+
+:root {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: #f7d749;
+  background: #080b1a;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1 {
+  margin: 32px 0;
+  font-size: 56px;
+  font-weight: 500;
+  letter-spacing: -1.68px;
+}
+
+#app {
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  border-inline: 1px solid #2e303a;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+#app.not-found-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+}
+
+.not-found-page-content,
+.not-found-page-wipe {
+  transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.not-found-game-container {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+
+.not-found-game-container--revealed {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.not-found-toggle-button {
+  width: clamp(40px, 6vw, 64px);
+  height: clamp(40px, 6vw, 64px);
+}
+
+.not-found-game-container canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.not-found-page-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.not-found-page-content--hidden {
+  transform: translateX(-100%);
+}
+
+.not-found-page-wipe {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 1;
+  width: 8px;
+  background: var(--color-purple-majenta);
+  transform: translateX(100vw);
+  pointer-events: none;
+}
+
+.not-found-page-wipe--active {
+  transform: translateX(-100%);
+}
+
+.project-game-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+.project-game-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.project-game-page-content,
+.project-game-wipe {
+  transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.project-game-page-content {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+}
+
+.project-game-page-content--hidden {
+  transform: translateX(-100%);
+}
+
+.project-game-container {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+
+.project-game-container--revealed {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.project-game-container canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.project-game-wipe {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 1;
+  width: 8px;
+  background: var(--color-grey-light);
+  transform: translateX(100vw);
+  pointer-events: none;
+}
+
+.project-game-wipe--active {
+  transform: translateX(-100%);
+}
+
+.project-game-toggle-button {
+  z-index: 2;
+  width: clamp(40px, 6vw, 64px);
+  height: clamp(40px, 6vw, 64px);
+}
+
+.project-page {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: #f7d749;
+  background: #080b1a;
+}
+
+.project-page h1 {
+  color: inherit;
+}
+
+.latice-game-wipe {
+  background: var(--color-latice-sunny-dark);
+}
+
+.error-page {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: #f7d749;
+  background: #080b1a;
+}
+
+.error-page h1 {
+  color: inherit;
+}
+
+#app canvas {
+  display: block;
+  width: 100%;
+}
+
+#app.game-page {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+}
+
+#app.game-page canvas {
+  height: 100%;
+}
+
+.home-page {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 1024px) {
+  h1 {
+    margin: 20px 0;
+    font-size: 36px;
+  }
+}

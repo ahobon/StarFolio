@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { createGameText } from "../Generals/createGameText";
 
 type ProjectRow = {
     backing: Phaser.GameObjects.Rectangle;
@@ -75,8 +76,7 @@ export class MenuBar {
             1
         );
         this.menuIcon = this.scene.add.image(0, 0, "star_default");
-        this.menuTitle = this.scene.add
-            .text(0, 0, "Projets", {
+        this.menuTitle = createGameText(this.scene, 0, 0, "Projets", {
                 fontSize: "24px",
                 color: "#E2F0FF",
                 fontStyle: "bold",
@@ -111,8 +111,7 @@ export class MenuBar {
                 .setDepth(MenuBar.MENU_TITLE_DEPTH)
                 .setVisible(false)
                 .setInteractive();
-            const title = this.scene.add
-                .text(0, 0, projectName, {
+            const title = createGameText(this.scene, 0, 0, projectName, {
                     fontSize: "24px",
                     color: "#E2F0FF",
                     fontStyle: "bold",

@@ -1,17 +1,17 @@
 import Phaser from "phaser";
 
-import galaxyBackgroundUrl from "../../assets/backgrounds/ifalei-galaxy-background.png";
-import backgroundMusicUrl from "../../assets/sounds/the-beast-in-you-main-theme.mp3";
-import defaultStarUrl from "../../assets/stars/ifalei-star-starfolio.png";
+import galaxyBackgroundUrl from "../../assets/galacticHome/images/ifalei-galaxy-background.png";
+import backgroundMusicUrl from "../../assets/galacticHome/audio/the-beast-in-you-main-theme.mp3";
+import defaultStarUrl from "../../assets/general/images/ifalei-star-starfolio.png";
 
-import musicOFFUrl from "../../assets/audio/starfolio-music-off.png";
-import musicONUrl from "../../assets/audio/starfolio-music-on.png";
+import musicOFFUrl from "../../assets/galacticHome/images/starfolio-music-off.png";
+import musicONUrl from "../../assets/galacticHome/images/starfolio-music-on.png";
 
 import { Galaxy } from "../../models/Galaxy";
-import { ProjectDetailsPanel } from "../components/ProjectDetailsPanel";
-import { StarCounter } from "../components/StarCounter";
-import { MenuBar } from "../components/MenuBar";
-import { PriceLock } from "../components/PriceLock";
+import { ProjectDetailsPanel } from "../components/GalacticHome/ProjectDetailsPanel";
+import { StarCounter } from "../components/Generals/StarCounter";
+import { MenuBar } from "../components/GalacticHome/MenuBar";
+import { PriceLock } from "../components/Generals/PriceLock";
 
 const SCREEN_PADDING_RATIO = 0.03;
 const MIN_STAR_SIZE = 30;
@@ -21,6 +21,7 @@ const BASE_PLANET_SIZE = 120;
 const BASE_VIEWPORT_WIDTH = 1280;
 const BASE_VIEWPORT_HEIGHT = 720;
 const PLANET_ASPECT_RATIO_THRESHOLD = 1.8;
+const MUSIC_UNLOCKED_STORAGE_KEY = "starfolio-galactic-home-music-unlocked";
 
 export class GalacticHomeScene extends Phaser.Scene {
   private galaxyBackground!: Phaser.GameObjects.Image;
@@ -173,7 +174,12 @@ export class GalacticHomeScene extends Phaser.Scene {
       }
       this.audioState = !this.audioState
     });
-    this.musicLocker = PriceLock.lock(this, this.audioButton, 5);
+    this.musicLocker = PriceLock.lock(
+      this,
+      this.audioButton,
+      5,
+      MUSIC_UNLOCKED_STORAGE_KEY,
+    );
     this.layoutMusicButton();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layoutMusicButton, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

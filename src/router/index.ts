@@ -5,6 +5,7 @@ import Latice from "../views/Latice.vue";
 import NotFoundPage from "../views/NotFoundPage.vue";
 import ProjectPage from "../views/ProjectPage.vue";
 import WhoAmIPage from "../views/WhoAmIPage.vue";
+import StarFolio from "../views/StarFolio.vue";
 
 const HOME_PATH = "/home";
 const galaxy = new Galaxy();
@@ -23,6 +24,8 @@ const routes: RouteRecordRaw[] = [
     component:
       planet.getRoute() === "/projects/latice"
         ? Latice
+        : planet.getRoute() === "/projects/starfolio"
+        ? StarFolio
         : planet.getRoute() === "/whoami"
           ? WhoAmIPage
           : ProjectPage,

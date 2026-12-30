@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import { h } from 'vue';
-import { useRouter } from 'vue-router';
-
-const router = useRouter();
 </script>
 
 <template>
